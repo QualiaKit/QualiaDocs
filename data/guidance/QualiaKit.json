@@ -104,7 +104,7 @@
     }
   },
   "HapticCommand": {
-    "use": "Send commands to a prepared renderer. Keep an effect ID only for playback you need to change later.",
+    "use": "Send `.play` to a prepared renderer for a single tap. For a heartbeat, send `.start` and keep the effect ID so you can change the tempo or stop the loop.",
     "examples": [
       "PlayAccent",
       "ReaderBeat"
@@ -112,7 +112,7 @@
     "members": {
       "play(pattern:channel:)": "Trigger a nonlooping cue once. Owned playback requires the accent channel.",
       "start(id:pattern:channel:)": "Begin a looping ambient effect. Starting the same active ID again leaves its existing pattern in place.",
-      "replace(id:pattern:channel:)": "Change an active loop under its original ID. Starting from an unknown ID fails.",
+      "replace(id:pattern:channel:)": "Change a running loop without creating a second one. The ID must belong to an active effect.",
       "stop(id:)": "End a single named effect while other loops continue.",
       "stopChannel(_:)": "Stop a group on a renderer you control. Owner-scoped dispatch rejects this command.",
       "stopAll": "Reserve for renderer-wide teardown. For one screen call `stopEffects(ownedBy:)`."

@@ -30,12 +30,58 @@ if (sidebar) {
   const current = sidebar.querySelector('[aria-current]')
   function positionSidebar() {
     sidebar.open = !narrow.matches
-    if (current && sidebar.open) {
+    if (current && sidebar.open && current.offsetTop > sidebar.parentElement.clientHeight - 60) {
       sidebar.parentElement.scrollTop = Math.max(0, current.offsetTop - 140)
     }
   }
   narrow.addEventListener('change', positionSidebar)
   positionSidebar()
+}
+
+const samples = document.querySelector('.samples')
+if (samples) {
+  const stacked = matchMedia('(max-width: 1000px)')
+  const controls = samples.querySelector('.workflows')
+  const buttons = samples.querySelectorAll('button[aria-controls]')
+  const workflows = samples.querySelectorAll('.workflow')
+
+  function showWorkflow(id) {
+    for (const panel of workflows) panel.hidden = panel.id !== id
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', button.getAttribute('aria-controls') === id)
+    }
+  }
+
+  function openLinkedWorkflow() {
+    const target = document.getElementById(location.hash.slice(1))
+    if (target && samples.contains(target) && target.matches('.workflow')) {
+      samples.open = true
+      showWorkflow(target.id)
+    }
+  }
+
+  samples.open = !stacked.matches
+  stacked.addEventListener('change', () => {
+    samples.open = !stacked.matches
+  })
+  if (controls) {
+    controls.hidden = false
+    for (const button of buttons) {
+      button.addEventListener('click', () => showWorkflow(button.getAttribute('aria-controls')))
+    }
+    showWorkflow(workflows[0].id)
+  }
+  openLinkedWorkflow()
+  window.addEventListener('hashchange', openLinkedWorkflow)
+}
+
+const compact = document.querySelector('.compact')
+if (compact) {
+  compact.hidden = false
+  compact.addEventListener('click', () => {
+    const enabled = document.querySelector('.members').classList.toggle('condensed')
+    compact.setAttribute('aria-checked', enabled)
+  })
 }
 
 for (const button of document.querySelectorAll('.copy')) {

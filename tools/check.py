@@ -30,8 +30,7 @@ class Page(HTMLParser):
         self.snippets = []
         self.examples = []
         self.member = None
-        self.inline = False
-        self.inline_examples = {}
+        self.markdown = None
         self.pre = None
         self.content = []
         self.feed(html)
@@ -54,18 +53,14 @@ class Page(HTMLParser):
             elif key == "style":
                 self.links.update(CSS_URL.findall(value))
         attributes = dict(attrs)
+        if tag == "button" and "data-copy" in attributes:
+            self.markdown = attributes["data-copy"]
         if tag == "section" and attributes.get("class") == "member":
             self.member = attributes["id"]
-        if tag == "details" and attributes.get("class") == "inline-example":
-            if not self.member or "open" in attributes or self.member in self.inline_examples:
-                raise SystemExit(f"Unexpected inline example in {self.path} at {self.member}")
-            self.inline = True
-            self.inline_examples[self.member] = []
         if tag == "pre":
-            if self.inline:
-                self.pre = self.inline_examples[self.member]
-            else:
-                self.pre = self.examples if "data-example" in attributes else self.snippets
+            if self.member and "data-example" in attributes:
+                raise SystemExit(f"Unexpected member example in {self.path} at {self.member}")
+            self.pre = self.examples if "data-example" in attributes else self.snippets
             self.pre.append("")
 
     def handle_data(self, data):
@@ -77,8 +72,6 @@ class Page(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "section":
             self.member = None
-        if tag == "details":
-            self.inline = False
         if tag == "pre":
             self.pre = None
 
@@ -130,18 +123,17 @@ def check_guidance(directory, page, symbol, catalog, agent_index, search_text):
     if symbol["url"] != BASE + route or symbol["markdown"] != BASE + route + "index.md" or symbol["markdown"] not in agent_index:
         raise SystemExit(f"Missing canonical destination in the agent index for {route}")
     markdown = (directory / route / "index.md").read_text()
+    if page.markdown != markdown:
+        raise SystemExit(f"Copy for LLM differs from Markdown in {route}")
     examples = [catalog[name] for name in symbol["examples"]]
-    expected = {
-        urlsplit(member["url"]).fragment: [catalog[member["example"]]["swift"]]
-        for member in symbol["members"].values()
-    }
-    if page.inline_examples != expected:
-        raise SystemExit(f"Incorrect inline member examples for {route}")
+    for key in symbol["examples"]:
+        if f"example-{key}" not in page.ids:
+            raise SystemExit(f"Missing example anchor for {key} in {route}")
     if page.examples != [item["swift"] for item in examples]:
         raise SystemExit(f"Rendered examples differ from the Swift files in {route}")
     content = "".join(page.content)
     for item in examples:
-        if item["swift"] not in markdown or item["outcome"] not in markdown:
+        if markdown.count(item["swift"]) != 1 or item["outcome"] not in markdown:
             raise SystemExit(f"Missing Markdown example in {route}")
         if item["outcome"].replace("`", "") not in content:
             raise SystemExit(f"Missing example outcome in {route}")

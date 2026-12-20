@@ -68,6 +68,10 @@ def load_reference(revision):
         selected = note["examples"]
         if not selected or len(set(selected)) != len(selected) or set(selected) - snippets.keys():
             raise SystemExit(f"Missing, duplicate or unknown example for {identifier}")
+        if len(selected) > 1:
+            labels = {snippets[key].get("tab", "").strip() for key in selected}
+            if "" in labels or len(labels) != len(selected):
+                raise SystemExit(f"Missing or duplicate example label for {identifier}")
         overrides = note.get("memberExamples", {})
         if overrides.keys() - set(names) or set(overrides.values()) - set(selected):
             raise SystemExit(f"Unknown member or example shortcut for {identifier}")
@@ -110,9 +114,7 @@ def markdown(symbol, catalog, revision):
             parts.append(f'[Test fixture]({example["fixture"]})')
         parts.append(f'```swift\n{example["swift"]}\n```')
     for member in symbol["members"].values():
-        example = member["example"]
-        link = f'[{catalog[example]["title"]}]({symbol["url"]}#example-{example})'
-        parts += [f'## [`{member["name"]}`]({member["url"]})', member["usage"], link, *declaration(member)]
+        parts += [f'## [`{member["name"]}`]({member["url"]})', member["usage"], *declaration(member)]
     return "\n\n".join(part for part in parts if part) + "\n"
 
 

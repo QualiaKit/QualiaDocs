@@ -10,7 +10,7 @@ from html import escape, unescape
 from pathlib import Path
 
 from project import PACKAGE, SITE, package_revision
-from reference import REPO, export_reference, extra_summary, load_reference
+from reference import REPO, export_reference, extra_summary, load_reference, markdown, read_json
 
 OUTPUT = SITE / "dist"
 VERSION = "4.0.0-rc.1"
@@ -103,6 +103,11 @@ def page(path, title, body, category="", description=""):
     (folder / "index.html").write_text(html + "\n")
 
 
+def swift_line(line):
+    indent = len(line) - len(line.lstrip()) + 2
+    return f'<span class="swift-line" style="--indent:{indent}ch">{line}</span>'
+
+
 def code(text, label="Swift", *, example=False):
     marker = " data-example" if example else ""
     tokens = r'("[^"\n]*"|\b(?:try|catch|do|let|var|private|public|func|struct|class|enum|throws|throw|init|if|else|guard|return|in|import|some|case|static|async|await|true|false|nil|actor|typealias|protocol|extension)\b|\b[A-Z]\w*\b)'
@@ -113,8 +118,12 @@ def code(text, label="Swift", *, example=False):
             role = "str" if chunk.startswith('"') else "type" if chunk[0].isupper() else "keyword"
             value = f'<span class="{role}">{value}</span>'
         chunks[i] = value
+    highlighted = "".join(chunks)
+    if example:
+        label += f' <span>{len(text.strip().splitlines())} lines</span>'
+        highlighted = "\n".join(swift_line(line) for line in highlighted.splitlines())
     return (f'<div class="snippet"><div>{label}<button class="copy">@copyicon<span>Copy</span></button></div>'
-            f'<pre tabindex="0"{marker}><code>{"".join(chunks)}</code></pre></div>')
+            f'<pre tabindex="0"{marker}><code>{highlighted}</code></pre></div>')
 
 
 def snippet(name):
@@ -176,71 +185,120 @@ def summary(text):
                    for line in text.split("\n\n") if line)
 
 
-def swift_details(symbol):
-    return ('<details class="declaration"><summary>Swift declaration</summary><div>'
-            + code(symbol["declaration"]) + summary(extra_summary(symbol)) + '</div></details>')
-
-
-def example_notes(example):
-    notes = summary(example["outcome"])
-    if "fixture" in example:
-        notes += f'<p><a href="{example["fixture"]}">Open test fixture on GitHub ↗</a></p>'
-    return notes
-
-
-def inline_example(example):
-    return ('<details class="inline-example"><summary>Example</summary><div>'
-            + code(example["swift"], escape(example["title"]), example=True)
-            + example_notes(example) + '</div></details>')
-
-
 def source_link(symbol):
     return f'<a class="source" href="{symbol["source"]}">View source</a>'
 
 
-def reference(symbol, catalog, siblings):
-    name, module = symbol["name"], symbol["module"]
-    route = f"api/{module}/{name}/"
-    examples = [catalog[key] for key in symbol["examples"]]
-    keywords = " ".join(example["title"] + " " + example["outcome"] for example in examples)
-    SEARCH.append([name, module, route, " ".join([symbol["usage"], symbol["summary"], f"{module}.{name}", keywords])])
-    body = [f'<div class="trail"><a href="@rootapi/">API reference</a> / '
-            f'<a href="@rootapi/#{module}">{module}</a> / {symbol["kind"]}</div>',
-            f'<h1>{breakable_name(name)}</h1>', summary(symbol["usage"]),
-            f'<nav class="reference-links" aria-label="Reference formats">{source_link(symbol)}'
-            '<a href="index.md">Markdown</a><a href="@rootapi/reference.json">All APIs in JSON</a></nav>',
-            swift_details(symbol)]
-    outline = []
-    for key in symbol["examples"]:
-        anchor = f"example-{key}"
-        example = catalog[key]
-        title = escape(example["title"])
-        outline.append(f'<a href="#{anchor}">{title}</a>')
-        body.append(f'<h2 id="{anchor}">{title}</h2>')
-        body.append(example_notes(example))
-        body.append(code(example["swift"], "Swift example", example=True))
+def swift_details(symbol, *, member=False):
+    label = "Swift declaration"
+    if member:
+        label += " for " + escape(symbol["name"])
+    return (f'<details class="declaration"><summary title="{label}"><span>{label}</span></summary>'
+            + code(symbol["declaration"]) + summary(extra_summary(symbol))
+            + (source_link(symbol) if member else "") + '</details>')
 
+
+def example_panel(keys, catalog):
+    controls, panels = [], []
+    for key in keys:
+        example = catalog[key]
+        anchor = f"example-{key}"
+        if len(keys) > 1:
+            controls.append(f'<button aria-controls="{anchor}">{escape(example["tab"])}</button>')
+        notes = summary(example["outcome"])
+        if "fixture" in example:
+            notes += f'<p><a href="{example["fixture"]}">Open test fixture on GitHub ↗</a></p>'
+        panels.append(f'<section id="{anchor}" class="workflow"><h2>{escape(example["title"])}</h2>'
+                      + code(example["swift"], example=True)
+                      + '<h3>Expected result</h3>' + notes + '</section>')
+    switcher = ('<div class="workflows" role="group" aria-label="Swift examples" hidden>'
+                + "".join(controls) + '</div>') if controls else ""
+    label = "Swift examples" if controls else "Swift example"
+    return (f'<details class="samples" open><summary>{label}</summary>'
+            + switcher + "".join(panels) + '</details>')
+
+
+def type_links(detail, types):
+    def link(match):
+        name = match[0]
+        if name in types:
+            return f'<a href="../{name}/">{breakable_name(name)}</a>'
+        return breakable_name(name)
+
+    return re.sub(r"\b[A-Z]\w*(?:\.[A-Z]\w*)*", link, escape(detail))
+
+
+def member_heading(member, key, types):
+    name = member["name"]
+    declaration = member["declaration"]
+    detail = ""
+    if member["kind"] == "property":
+        detail = declaration.partition(":")[2].split("{")[0].strip()
+    elif member["kind"] == "case" and "(" in declaration:
+        name = name.partition("(")[0]
+        detail = declaration.partition("(")[2].removesuffix(")").strip()
+    title = escape(name).replace(":", ":<wbr>") if ":" in name else breakable_name(name)
+    metadata = f' <span>{type_links(detail, types)}</span>' if detail else ""
+    return f'<h3><a href="#{key}">{title}</a>{metadata}</h3>'
+
+
+def member_list(symbol, route, types):
     grouped = defaultdict(list)
     for member in symbol["members"].values():
         grouped[member["kind"]].append(member)
     headings = {"init": "Initializers", "case": "Cases", "property": "Properties", "method": "Methods"}
+    rows = []
     for kind, members in grouped.items():
-        label = headings[kind]
-        body.append(f'<h2 id="{kind}">{label}</h2>')
-        outline.append(f'<a href="#{kind}">{label}</a>')
+        rows.append(f'<h2 id="{kind}">{headings[kind]}</h2>')
         for member in members:
             key = member["url"].split("#")[-1]
-            title = member["name"]
-            example = catalog[member["example"]]
-            SEARCH.append([f"{name}.{title}", module, route + "#" + key,
-                           f"{module}.{name}.{title} " + member["usage"] + " " + extra_summary(member)])
-            body.append(f'<section class="member" id="{key}"><h3><a href="#{key}">{breakable_name(title)}</a></h3>'
-                        + summary(member["usage"]) + '<div class="member-tools">'
-                        + swift_details(member) + inline_example(example)
-                        + source_link(member) + "</div></section>")
-    links = f'<nav class="outline-nav" aria-label="On this page"><h3>On this page</h3>{"".join(outline)}</nav>'
-    nav = sidebar("api", {module: {module + "/" + s: s for s in siblings}}, f"{module}/{name}")
-    page(route, name, f'<div class="reader">{nav}<article class="reference">{"".join(body)}</article>{links}</div>',
+            name = f'{symbol["name"]}.{member["name"]}'
+            module = symbol["module"]
+            SEARCH.append([name, module, route + "#" + key,
+                           f"{module}.{name} " + member["usage"] + " " + extra_summary(member)])
+            rows.append(f'<section class="member" id="{key}">' + member_heading(member, key, types)
+                        + summary(member["usage"]) + swift_details(member, member=True) + '</section>')
+    return '<div class="members">' + "".join(rows) + '</div>'
+
+
+def api_sidebar(module, current, groups):
+    nav = [f'<h3>{module}</h3>']
+    for group, names in sorted(groups.items()):
+        if len(groups) > 1:
+            state = " open" if current in names else ""
+            nav.append(f'<details{state}><summary>{group}</summary>')
+        for name in names:
+            active = ' aria-current="page"' if current == name else ""
+            nav.append(f'<a href="@rootapi/{module}/{name}/"{active}>{breakable_name(name)}</a>')
+        if len(groups) > 1:
+            nav.append('</details>')
+    return ('<aside><details open><summary>Browse API</summary><nav aria-label="Types in this module">'
+            + "".join(nav) + '</nav></details></aside>')
+
+
+def reference(symbol, catalog, groups):
+    name, module = symbol["name"], symbol["module"]
+    route = f"api/{module}/{name}/"
+    examples = symbol["examples"]
+    keywords = " ".join(catalog[key]["title"] + " " + catalog[key]["outcome"] for key in examples)
+    SEARCH.append([name, module, route, " ".join([symbol["usage"], symbol["summary"], f"{module}.{name}", keywords])])
+    document = escape(markdown(symbol, catalog, REVISION))
+    compact = ('<button class="compact" role="switch" aria-checked="false" hidden>Compact mode</button>'
+               if symbol["members"] else "")
+    tools = (f'<div class="api-tools"><div class="trail"><a href="@rootapi/">API reference</a> / '
+             f'<a href="@rootapi/#{module}">{module}</a></div>'
+             '<nav aria-label="Reference formats">'
+             f'<button class="copy" data-copy="{document}">@copyicon<span>Copy for LLM</span></button>'
+             '<a href="index.md">Markdown</a><a href="@rootapi/reference.json">API JSON</a>'
+             f'{compact}</nav></div>')
+    intro = (f'<div class="api-intro"><h1>{breakable_name(name)}</h1>'
+             + summary(symbol["usage"]) + '<div class="type-links">'
+             + swift_details(symbol) + source_link(symbol) + '</div></div>')
+    types = {item for names in groups.values() for item in names if item != name}
+    body = (tools + '<div class="reference-grid">' + intro + example_panel(examples, catalog)
+            + member_list(symbol, route, types) + '</div>')
+    nav = api_sidebar(module, name, groups)
+    page(route, name, f'<div class="api-reader">{nav}<article class="reference">{body}</article></div>',
          description=symbol["usage"].replace("`", "")[:155])
 
 
@@ -263,12 +321,19 @@ def api():
     ]:
         index.append(f'<a href="@rootapi/{module}/{name}/">{label} <span aria-hidden="true">→</span></a>')
     index.append(f'</nav><nav class="modules" aria-label="Products">{modules}</nav>')
+    groups = defaultdict(lambda: defaultdict(list))
+    topics = {"Analyzer": "Analysis", "Language": "Input", "Observation": "Signals",
+              "Preparation": "Language and context", "Reaction": "Reaction policies",
+              "Scene": "Scenes", "Session": "Sessions", "Qualia": "Core"}
+    for entry in read_json(SITE / "data/api.json"):
+        folder = Path(entry["path"]).parent.name
+        topic = topics.get(folder, folder)
+        groups[entry["module"]][topic].append(entry["name"])
     for module, description in MODULES.items():
         entries = [item for item in symbols if item["module"] == module]
-        names = [entry["name"] for entry in entries]
         index.append(f'<section id="{module}"><h2>{module}</h2><p>{description}</p><div class="symbols">')
         for entry in entries:
-            reference(entry, data["examples"], names)
+            reference(entry, data["examples"], groups[module])
             name = entry["name"]
             index.append(f'<a href="@rootapi/{module}/{name}/">{breakable_name(name)}</a>')
         index.append("</div></section>")
