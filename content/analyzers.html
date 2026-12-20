@@ -1,0 +1,10 @@
+<p>An analyzer turns a validated input into an observation. Your app can supply a model, a deterministic rule, or cues written by a story’s author.</p>
+<h2 id="contract">Declare capabilities</h2>
+<p>Implement <a href="@rootapi/QualiaKit/QualiaAnalyzing/">QualiaAnalyzing</a>. List supported languages, continuous dimensions, named signals, context support and where execution happens. These capabilities must remain stable for the analyzer’s lifetime. A policy checks them before the session accepts any text.</p>
+<h2 id="annotations">Use authored cues</h2>
+<p>This analyzer looks up an impact score by event ID. An unmarked passage produces no impact signal. The author decides what happens at each passage, so the adapter needs no training data.</p>
+@snippet(CustomAnalyzer)
+<p>Preserve the input ID and resolved language, check cancellation during long work and emit only advertised scores. An absent score means there is no evidence for that signal. A zero is explicit evidence. Omit confidence when the analyzer cannot supply it.</p>
+<h2 id="fallback">Select a fallback</h2>
+<p><a href="@rootapi/QualiaKit/FallbackAnalyzer/">FallbackAnalyzer</a> invokes a secondary analyzer only for configured causes. Both analyzers must advertise matching dimensions, signals and context support. The returned identity tells you which analyzer produced the observation.</p>
+<p>Next, connect the impact cue to a <a href="@rootguides/policies/">custom accent policy</a>, or study the complete <a href="@rootexamples/signal/">Signal integration</a>.</p>

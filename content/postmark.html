@@ -1,0 +1,37 @@
+<p>What should a goodbye feel like? In Postmark, tap <strong>Feel the note</strong> to turn one message into a single tap on iPhone. QualiaKit reads the words on the card. The place, photo and previous cards have no effect on the result.</p>
+<h2 id="tone">Compare three messages</h2>
+<p>Choose a note to preview its pulse. These scores came from Apple Natural Language on the development Mac. Your OS may return different values. The browser only draws the result.</p>
+<div class="lab notes">
+  <div role="group" aria-label="Choose a note">
+    <button aria-pressed="true" aria-controls="swim">A swim</button>
+    <button aria-pressed="false" aria-controls="train">Goodbye</button>
+    <button aria-pressed="false" aria-controls="map">Directions</button>
+  </div>
+  <div aria-live="polite">
+    <blockquote id="swim" data-score="0.80">“We swam all the way to the yellow boat. I loved hearing you laugh as the waves carried us home.”<cite>Cefalù, Italy</cite></blockquote>
+    <blockquote id="train" data-score="0.00" hidden>“I hated leaving on the last train. The empty seat beside me made me terribly sad.”<cite>Zermatt, Switzerland</cite></blockquote>
+    <blockquote id="map" data-score="0.50" hidden>“Meet me at the farmhouse when the sun sets. Bring the map and the red bicycle.”<cite>Arles, France</cite></blockquote>
+  </div>
+  <svg viewBox="0 0 600 160" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="3"/></svg>
+  <output aria-live="polite"></output>
+</div>
+<p>The swim scores 0.80 and gets a sharp tap. The goodbye scores 0.00. It feels rounder but stronger because it’s farther from neutral. The directions score 0.50, so the phone stays still. <a href="@rootguides/sentiment/#try">Try your own score</a> to see where feedback starts.</p>
+<h2 id="run">Feel it on iPhone</h2>
+<p>@checkout Open <code>Examples/Postmark/Postmark.xcodeproj</code> and run the <strong>Postmark</strong> scheme on a supported iPhone with haptics enabled. Tap <strong>Feel the note</strong> in Cefalù, swipe to Zermatt and try again. On a device without haptics, <strong>Read the tone</strong> shows the score.</p>
+<div class="screens postmark">
+  <a class="phone" href="@rootassets/postmark.webp?v=2"><img src="@rootassets/postmark.webp?v=2" alt="Cefalù, Italy. A summer swim and the simulator’s word count estimate."></a>
+  <a class="phone" href="@rootassets/train.webp?v=2"><img src="@rootassets/train.webp?v=2" alt="Zermatt, Switzerland. A farewell on the last train."></a>
+  <a class="phone" href="@rootassets/hills.webp?v=2"><img src="@rootassets/hills.webp?v=2" alt="Arles, France. A sunlit street beside the Roman amphitheatre."></a>
+</div>
+<p>Try changing just the words on a card. The menu beside the waveform lets you edit the note, delete the card or switch haptics off. Use the plus button to write a new English paragraph and choose a photo.</p>
+<p>Each tap calls <code>await feedback.analyze(postcard.message)</code> in <a href="@example/Postmark/Postmark/ToneReader.swift">ToneReader</a>. <a href="@rootapi/QualiaKit/SentimentFeedback/">SentimentFeedback</a> starts fresh for each message. The view clears the previous result when the card changes.</p>
+<h2 id="simulator">Reading scores in Simulator</h2>
+<p>Some simulators return no numeric sentiment. When that happens, Postmark labels its estimate <strong>Simulator word list</strong> and shows the matching word counts. The first note contains two positive words, “loved” and “laugh”, and no negative words. The estimate adds one to each count and divides the positive count by the total, giving 3/4 or 75/100. Zermatt scores 25/100 and Arles scores 50/100. This simple count misses context such as negation. On iPhone, Postmark uses Apple Natural Language exclusively.</p>
+<h2 id="code">Read the Swift</h2>
+<ul>
+<li><a href="@example/Postmark/Postmark/ToneReader.swift">ToneReader.swift</a> binds the score, preference and retry action to SwiftUI.</li>
+<li><a href="@example/Postmark/Postmark/Postcard.swift">Postcard.swift</a> validates input and stores the collection in a local JSON file.</li>
+<li><a href="@example/Postmark/Postmark/TravelPhoto.swift">TravelPhoto.swift</a> maps the photo saved with each card to a local image.</li>
+<li><a href="@example/Postmark/Postmark/WordBalance.swift">WordBalance.swift</a> calculates the simulator estimate.</li>
+</ul>
+<p>Photos by <a href="https://unsplash.com/photos/beach-with-umbrellas-and-buildings-along-the-coast-GKE6keADNJA">Jordan Durzi</a>, <a href="https://unsplash.com/photos/red-train-with-matterhorn-mountain-in-background-uNxBuqboM20">Cedric Letsch</a> and <a href="https://unsplash.com/photos/an-empty-street-in-an-old-town-with-a-gate-tJiIP0fWxeQ">Artem R</a> on Unsplash.</p>

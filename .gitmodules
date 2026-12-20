@@ -1,0 +1,4 @@
+[submodule "QualiaKit"]
+	path = QualiaKit
+	url = https://github.com/QualiaKit/QualiaKit.git
+	shallow = true

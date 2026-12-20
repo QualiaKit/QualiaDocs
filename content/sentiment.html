@@ -1,0 +1,20 @@
+<p>A score of 0 represents negative language, 0.5 is neutral and 1 is positive. The distance from neutral controls the intensity. The side of neutral controls sharpness.</p>
+<h2 id="try">Preview a pulse</h2>
+<p>Move the slider to supply a hypothetical score. This visual preview uses the default policy with haptics enabled and full intensity scaling. The curve illustrates the pulse. Your browser performs no text analysis or vibration.</p>
+<div class="lab">
+  <label for="score">Sentiment score <span id="value">0.85</span></label>
+  <input id="score" type="range" min="0" max="1" step=".01" value=".85">
+  <svg viewBox="0 0 600 160" aria-hidden="true"><path d="M0 80h600M300 10v140" stroke="#dfe4ec" stroke-dasharray="4 4"/><polyline fill="none" stroke="currentColor" stroke-width="3"/></svg>
+  <output for="score" aria-live="polite"></output>
+</div>
+<h2 id="math">Follow one result</h2>
+<p>Suppose Apple Natural Language returns 0.7 on its −1 to 1 scale. <a href="@rootapi/QualiaKit/AppleSentimentAnalyzer/">AppleSentimentAnalyzer</a> maps it to <code>(0.7 + 1) / 2 = 0.85</code>. This value describes the text’s valence. The analyzer supplies no confidence estimate.</p>
+<ol>
+<li>The policy checks the absolute distance from 0.5. Here it is 0.35, above the 0.15 minimum.</li>
+<li>It interpolates intensity between 0.2 and 0.8. The result is <code>0.2 + 0.6 × (0.35 / 0.5) = 0.62</code> before preference scaling.</li>
+<li>The value is on the positive side, so sharpness is 0.7. A score of 0.15 has the same intensity and sharpness 0.3.</li>
+<li>On supported hardware the default plan contains one transient at the start of an 80 ms pattern. At 0.55 the distance is only 0.05, so there is no command.</li>
+</ol>
+<h2 id="input">Prepare the paragraph</h2>
+<p>Pass a single nonblank paragraph of up to 4,000 Swift characters to <a href="@rootapi/QualiaKit/SentimentFeedback/">SentimentFeedback</a>. It supplies the language code <code>en</code> and resets state before each call. Multiple sentences are fine. Split longer writing at paragraph boundaries and submit each paragraph separately.</p>
+<p>A custom session can tune the <a href="@rootapi/QualiaKit/SentimentPulsePolicy.Configuration/">pulse configuration</a>. A session can also retain scene state, so its policy reads the transition’s current valence, which can differ from an isolated observation.</p>

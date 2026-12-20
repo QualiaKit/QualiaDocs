@@ -1,0 +1,13 @@
+<p>Use stable input IDs, an explicit language policy and a bounded history. A session can carry the scene forward even when an analyzer receives only the current text.</p>
+<h2 id="language">Choose language resolution</h2>
+<ul>
+<li><code>.requireExplicit</code> requires a language on each input. Use <code>try QualiaLanguage(rawValue: "en")</code> with AppleSentimentAnalyzer.</li>
+<li><code>.detect(allowed:)</code> runs the detector on the current text. It checks the detected language against an allowlist and a minimum confidence.</li>
+<li><code>.preferExplicitThenDetect(allowed:)</code> accepts a supported explicit language or detects one when the input omits it. An explicit disallowed language fails.</li>
+</ul>
+<p>The analyzer must support the resolved language. Very short drafts can lack sufficient evidence for detection. Wait for more text or ask the writer to select a language.</p>
+<h2 id="window">Calculate the window</h2>
+<p>Suppose history contains fragments A and B, each four characters long. C contains five characters. With a limit of two historical fragments and ten characters total, A + B + C would require 13 characters. The window drops all of A and keeps B + C, which uses nine.</p>
+<p><a href="@rootapi/QualiaKit/QualiaContextConfiguration/">maximumFragments</a> counts only history. The character and optional UTF-8 limits include current text. If C alone exceeds either limit, the session rejects C. A model’s token limit is a separate constraint.</p>
+<h2 id="ids">Handle duplicate IDs</h2>
+<p>Assign a new <a href="@rootapi/QualiaKit/QualiaInputID/">QualiaInputID</a> for each accepted event. Reusing the last accepted ID or an ID still in retained history can trigger <code>duplicateInput</code>. A bounded window cannot provide permanent deduplication. Keep a separate event ledger if your app needs one.</p>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-root="@root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@title · QualiaKit</title>
+  <meta name="description" content="@description">
+  <link rel="stylesheet" href="@rootassets/site.css?v=4">
+  <script defer src="@rootassets/site.js?v=4"></script>
+</head>
+<body class="@pageClass">
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="bar">
+      <a class="brand" href="@root">QualiaKit</a>
+      <nav id="nav" aria-label="Main">@nav</nav>
+      <div class="actions">
+        <button id="search" aria-label="Search documentation" aria-keyshortcuts="Meta+k Control+k">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <span>Search…</span><kbd>⌘ K</kbd>
+        </button>
+        <a class="install" href="@rootguides/installation/">Install</a>
+        <a class="github" href="@repo">GitHub</a>
+      </div>
+      <nav class="resources" aria-label="Resources">
+        <details name="resources">
+          <summary>Help</summary>
+          <div>
+            <a href="@rootguides/errors/">Troubleshooting</a>
+            <a href="@rootguides/migration/">Migration</a>
+            <a href="@rootguides/accessibility/">Privacy and accessibility</a>
+            <a href="@source/SUPPORT.md">Support</a>
+          </div>
+        </details>
+        <details name="resources">
+          <summary>Swift modules</summary>
+          <div>@moduleLinks</div>
+        </details>
+      </nav>
+    </div>
+  </header>
+  <main id="content">@body</main>
+  <footer>
+    <div class="wrap footer">
+      <a class="brand" href="@root">QualiaKit</a>
+      <a href="@rootreleases/">First Light · @version</a>
+      <a href="@source/LICENSE">MIT license</a>
+      <a href="@source/CONTRIBUTING.md">Contribute</a>
+      <a href="@source/SUPPORT.md">Support</a>
+      <a href="@repo">GitHub</a>
+    </div>
+  </footer>
+  <dialog aria-label="Search documentation">
+    <form method="dialog">
+      <input type="search" placeholder="Search guides, APIs and examples…" autocomplete="off" aria-label="Search guides, APIs and examples" autofocus>
+      <button aria-label="Close search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+    </form>
+    <div class="results" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<p>Add one SwiftUI screen that reads an English paragraph, shows its sentiment, and plays a brief pulse on a compatible iPhone.</p>
+<h2 id="add">Add the package</h2>
+<p>Choose <strong>File → Add Package Dependencies</strong> in Xcode and enter the repository URL.</p>
+@snippet(URL)
+<p>Select <strong>@requirement</strong> and enter <code>@pin</code>. Add the <strong>QualiaKit</strong> product to your app target. You need Swift 5.9 or later and iOS 16 or macOS 13 or later. See <a href="@rootguides/installation/">installation</a> for a package manifest and the other products.</p>
+<h2 id="screen">Create a screen</h2>
+<p>Paste this into <code>FeedbackView.swift</code>. Open <code>FeedbackView()</code> from your app’s window or navigation stack.</p>
+@snippet(SentimentPreview)
+<h2 id="result">Read the result</h2>
+<p>Tap <strong>Analyze and feel</strong>. The screen waits for setup, sends the current paragraph to Apple Natural Language, and shows the latest score out of 100. Try replacing the text with “I hated every minute of that trip.” Compare the two scores.</p>
+<p>The score describes sentiment expressed in the words. A result near 50 produces no pulse. On a simulator or Mac you can still compare scores. On a compatible iPhone a negative result feels softer and a positive result feels sharper.</p>
+<p>Next, <a href="@rootguides/sentiment/">explore the pulse thresholds</a> or open <a href="@rootexamples/postmark/">Postmark</a> to see a complete writing interface.</p>

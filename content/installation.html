@@ -1,0 +1,17 @@
+<p>All five library products come from the same package. For most new apps, select only <code>QualiaKit</code>. It has no third-party package dependencies.</p>
+<h2 id="xcode">Install in Xcode</h2>
+<p>Open your project and choose <strong>File → Add Package Dependencies</strong>. Paste this URL, choose <strong>@requirement</strong>, enter <code>@pin</code> and select your app target.</p>
+@snippet(URL)
+<p>For a local checkout, choose <strong>Add Local</strong> and select the folder containing the root <code>Package.swift</code>. Keep the checkout in place while the project references it. The sample apps already point to that folder.</p>
+<h2 id="swiftpm">Use Package.swift</h2>
+<p>Set the Swift tools version to at least 5.9 and declare iOS 16 or macOS 13 as your minimum platform. Put this entry in the manifest’s top-level <code>dependencies</code> array.</p>
+@snippet(Package)
+<p>Add <code>.product(name: "QualiaKit", package: "QualiaKit")</code> to the consuming target’s dependencies. Run <code>swift build</code> on macOS, then <code>import QualiaKit</code> in your Swift file.</p>
+<h2 id="products">Choose products</h2>
+<ul>
+<li><a href="@rootapi/#QualiaKit">QualiaKit</a> provides sentiment feedback, SwiftUI modifiers, sessions, haptic rendering and policy types.</li>
+<li><a href="@rootapi/#QualiaCoreML">QualiaCoreML</a> loads your model. Add it alongside QualiaKit from the same root package. Adding the nested package to Xcode as well can duplicate products.</li>
+<li><a href="@rootapi/#QualiaTesting">QualiaTesting</a> belongs in test targets. It includes a controlled clock, fixtures and a recording renderer.</li>
+<li><a href="@rootguides/migration/">Qualia and QualiaBert</a> keep legacy integrations building. They use different types.</li>
+</ul>
+<p>If Xcode can’t find <code>SentimentFeedback</code>, check the resolved version in Package Dependencies and confirm the product is linked to the target compiling the view. Tags 1.0.0 through 3.0.0 predate this API.</p>

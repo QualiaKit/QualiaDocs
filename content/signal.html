@@ -1,0 +1,40 @@
+<p>It’s 23:56 on Gull Rock. Someone on the radio wants you to turn off the lighthouse at midnight. You recognize the voice.</p>
+<div class="screens signal">
+  <a class="phone" href="@rootassets/signal.webp?v=2"><img src="@rootassets/signal.webp?v=2" alt="The night watch. The 23:56 transmission beneath a lighthouse in heavy seas."></a>
+  <a class="phone" href="@rootassets/tern.webp?v=2"><img src="@rootassets/tern.webp?v=2" alt="Little Tern. Waves break over a reef while the caller asks you to check the log."></a>
+  <a class="phone" href="@rootassets/trawler.webp?v=2"><img src="@rootassets/trawler.webp?v=2" alt="A second light. A wave hits the breakwater as you choose the next transmission."></a>
+</div>
+<h2 id="run">Take the night watch</h2>
+<p>@checkout Open <code>Examples/Signal/Signal.xcodeproj</code> and run the <strong>Signal</strong> scheme in Xcode. Choose <strong>Ask for her call sign</strong>, then follow the logbook. Replay and sweep the bay instead. Eight paths lead to four endings. The log tracks discoveries during this session.</p>
+<h2 id="beats">How one choice becomes a pulse</h2>
+<p>Switch between the three scenes to compare their suspense scores. This preview checks each scene on its own against the 0.60 heartbeat threshold. On iPhone the time between choices and the previous scene also matter.</p>
+<script defer src="@rootassets/scenes.js?v=1"></script>
+<div class="receiver" role="group" aria-label="Compare suspense in three scenes from Signal" hidden>
+  <div class="seascape" aria-hidden="true">
+    <img src="@rootassets/undertow.webp" alt="" loading="lazy" class="selected">
+    <img src="@rootassets/breakwater.webp" alt="" fetchpriority="low">
+    <img src="@rootassets/lighthouse.webp" alt="" fetchpriority="low">
+  </div>
+  <div class="controls">
+    <blockquote id="excerpt"></blockquote>
+    <svg viewBox="0 0 480 94" preserveAspectRatio="none" aria-hidden="true" class="wave"></svg>
+    <div class="station">
+      <div aria-live="polite" aria-atomic="true">
+        <span id="scene"></span>
+        <small id="suspense"></small>
+      </div>
+      <button aria-label="Previous scene" id="previous"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.65" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+      <button aria-label="Next scene" id="next"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.65" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </div>
+  </div>
+</div>
+<p>The opening transmission has an authored suspense score of 0.35. Asking for the call sign selects <code>callSign</code>, with suspense 0.74 and impact 0.80. The analyzer verifies the passage ID and text against the script and returns the author’s scores. It cannot classify arbitrary writing.</p>
+<p>The narrative reducer updates the scene. The receiver draws the resulting suspense as a waveform. On a compatible iPhone, the policy can start a heartbeat at 0.60 and play a tap for the impact. It caps the heartbeat at four seconds. Reduce Motion suppresses ongoing effects and the station log includes a haptics switch on supported devices.</p>
+<h2 id="code">Read the Swift</h2>
+<ul>
+<li><a href="@example/Signal/Signal/Transmission.swift">Transmission.swift</a> defines every passage, score and reply.</li>
+<li><a href="@example/Signal/Signal/TransmissionAnalyzer.swift">TransmissionAnalyzer.swift</a> constructs observations and selects the reaction policy.</li>
+<li><a href="@example/Signal/Signal/Radio.swift">Radio.swift</a> orders inputs, pauses playback and resets the story for replay.</li>
+<li><a href="@example/Signal/Signal/Receiver.swift">Receiver.swift</a> changes the seascape and draws the waveform from the current suspense value.</li>
+</ul>
+<p>Photos by <a href="https://unsplash.com/photos/lighthouse-standing-in-stormy-ocean-waves-under-cloudy-sky--TsFTXQ4OGY">Thanh Nguyen</a>, <a href="https://unsplash.com/photos/ocean-waves-crashing-against-dark-rocks-naVr1Z6xM3E">Iain</a> and <a href="https://unsplash.com/photos/big-waves-crashing-on-lighthouse-during-daytime-cWQDPiVe5yo">Marcus Woodbridge</a> on Unsplash.</p>

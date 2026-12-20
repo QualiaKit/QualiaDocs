@@ -1,0 +1,8 @@
+<p>Versions 1.0.0 through 3.0.0 expose the older Qualia and QualiaBert APIs. First Light gives the session-based API its own version above those tags.</p>
+<h2 id="existing">Keep existing behavior</h2>
+<p>Existing apps can keep their legacy product imports while adding <code>QualiaKit</code> to a new screen. Leave the legacy provider, vocabulary and model mapping together until you have a comparison fixture. Importing the new module alone does not migrate a client.</p>
+<h2 id="path">Choose a new integration</h2>
+<p>For a single English paragraph, migrate one screen to <a href="@rootguides/quick-start/">SentimentFeedback</a>. For an existing model, verify its tokenizer, output labels and score semantics against <a href="@rootguides/core-ml/">the two adapters</a>. Keep your existing provider if the export needs different preprocessing.</p>
+<p>For custom haptics, move analysis into <code>QualiaAnalyzing</code> and pattern selection into <code>QualiaReactionPolicy</code>. Use one session per sequence and assign unique input IDs. Test both a silent renderer and a recorded command stream before moving the next screen.</p>
+<h2 id="versions">Update the dependency</h2>
+<p>If you pinned <code>0.1.0-dev.1</code> or followed the main branch, follow the <a href="@rootguides/installation/">First Light installation instructions</a>. Check the dependency graph for duplicate Core ML products. Confidence-free heartbeat startup now requires an explicit zero threshold. Positive thresholds still need a confidence field.</p>

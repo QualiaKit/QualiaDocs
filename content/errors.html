@@ -1,0 +1,16 @@
+<p>Check <code>feedback.error</code> first. With a custom session, handle thrown errors and inspect <code>response.execution.failure</code> after a successful return.</p>
+<h2 id="text">Input rejected</h2>
+<ul>
+<li><code>emptyInput</code> means the text is blank. Wait for a non-whitespace character.</li>
+<li><code>unsupportedInputStructure</code> can mean more than one paragraph reached the English analyzer. Submit them separately.</li>
+<li><code>currentTextExceedsContextBounds</code> means the current text alone exceeds the configured budget. Shorten it. Removing history cannot fix it.</li>
+<li><code>languageUndetermined</code> means explicit language is missing or detection lacks evidence. Check the resolver and its confidence cutoff.</li>
+<li><code>unsupportedContext</code> means the analyzer cannot consume history. Set <code>maximumFragments</code> to zero or choose a compatible analyzer.</li>
+</ul>
+<h2 id="silent">Score appears without a pulse</h2>
+<p>Check <code>supportsHaptics</code>, <code>hapticsEnabled</code> and the <a href="@rootguides/sentiment/">distance from neutral</a>. A score can be valid even when no pulse was planned. For a custom session, inspect the reaction rationale, suppressions and command outcomes. A renderer failure needs recovery.</p>
+<h2 id="recover">Recover a session</h2>
+<p>Call <code>feedback.reset()</code> to clear the result and retry active setup. For an explicit session, <code>suspended</code> means you must resume first. On <code>lifecycleTransitionInProgress</code>, serialize work and await the active transition. For <code>cleanupRequired</code>, retry cleanup and check the snapshot before resuming input.</p>
+<p>With <code>duplicateInput</code>, check the event ID against the last accepted input and retained history. With <code>externalContextNotSupported</code>, remove caller-provided history from <code>process</code>. The session manages its own window.</p>
+<h2 id="model">Model failed to load</h2>
+<p>Match the manifest format to the adapter. Verify tensor names, shapes, declared types, tokenizer assets, labels and checksums. Compare with the <a href="@rootguides/core-ml/">synthetic fixtures</a>. A session can redact the original error into a <a href="@rootapi/QualiaKit/QualiaError/">safe category</a>.</p>

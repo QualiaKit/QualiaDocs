@@ -1,0 +1,9 @@
+<p>Every reaction needs a visible equivalent and a way to turn vibration off. Decide which text your app retains before choosing a history window or a model.</p>
+<h2 id="choice">Preserve user control</h2>
+<p>Use <code>SentimentFeedback(hapticsEnabled: false)</code> for an opt-in experience. Render the score as accessible text and distinguish unavailable hardware, muted playback and a neutral result. Postmark stores the reader’s choice between launches.</p>
+<p>With a retained session, call <code>updateHapticPreferences</code> as preferences change. When SwiftUI’s <code>accessibilityReduceMotion</code> is true, disable continuous effects. Bound their duration and stop them when the screen or scene becomes inactive. Provide an independent switch for all haptics.</p>
+<h2 id="data">Keep track of text</h2>
+<p>The built-in English path runs on device without a server or analytics. Each paragraph is independent. A custom session may retain prior fragments until eviction or reset. Suspension keeps that history. Reset when a user changes accounts, starts a new story or clears the conversation.</p>
+<p>Review the data flow of any remote or hybrid analyzer. Your own persistence is separate from QualiaKit. For example, Postmark deliberately writes the postcard collection to the app’s local Application Support folder.</p>
+<h2 id="diagnostics">Limit diagnostics</h2>
+<p>Diagnostics default to a no-op sink. The structured schema omits source text and raw tensor values. Keep your own identifiers free of personal information, restrict access to recorded events and choose a retention period. Avoid logging raw inputs or unfiltered framework errors.</p>

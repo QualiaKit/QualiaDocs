@@ -1,0 +1,12 @@
+<p>With QualiaTesting you can inspect the exact commands a policy produces, advance a clock and simulate playback failure without a physical phone.</p>
+<h2 id="fixture">Run a scripted session</h2>
+<p>Add <code>QualiaTesting</code> and <code>QualiaKit</code> to a test target. Copy the <a href="@rootguides/sessions/#configure">LivingStory fixture</a> into the same target as this test. The expected descriptors are written independently of the policy.</p>
+@snippet(ConsumerTests)
+<p>The fixture’s first beat starts a heartbeat. The second arrives one second later, replaces its pattern with 11 seconds of playback remaining and plays an accent. Reset stops the owned effect. The test checks the complete command order.</p>
+<h2 id="reports">Explain a decision</h2>
+<p>Attach a bounded recording sink when creating the session. Use the same LivingStory fixture for this example. The report summarizes the state change, decision and attempted playback.</p>
+@snippet(DecisionReport)
+<p>Check dropped and omitted counts before drawing conclusions. A recording renderer verifies commands. Comfort, physical timing and interruptions still need a device check.</p>
+<h2 id="failure">Exercise failure paths</h2>
+<p>Use <a href="@rootapi/QualiaTesting/ControlledAnalyzer/">ControlledAnalyzer</a> to delay a response while a newer input arrives. Use <code>renderer.failNext()</code> to inject an error. Verify that the UI reports the failure and that suspend or reset releases all active effects.</p>
+<p>From the repository root, run <code>swift test</code> and <code>swift test --package-path Tests/Consumer</code>. See the <a href="@source/Tests/README.md">fixture guide</a> for optional model tests.</p>

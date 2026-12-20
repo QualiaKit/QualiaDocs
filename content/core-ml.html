@@ -1,0 +1,13 @@
+<p>Add <code>QualiaCoreML</code> and <code>QualiaKit</code> from the same package. Supply the model, vocabulary and manifest yourself. The package ships synthetic test assets only.</p>
+<h2 id="bert">Load a BERT classifier</h2>
+<p>Use <a href="@rootapi/QualiaCoreML/BertQualiaAnalyzer/">BertQualiaAnalyzer</a> with a WordPiece sequence classifier exported as a Core ML model or package. Pass a directory containing <code>manifest.json</code>, the UTF-8 vocabulary and the model assets.</p>
+@snippet(BertModel)
+<p>Match the special-token IDs, casing, tensor names, label order and output transform to training. Fixed inputs have shape [N] or [1,N], with N from 3 to 4096. Use token IDs and any attention, segment and position inputs required by your export. Supply a floating output of shape [K] or [1,K].</p>
+<p>Choose a <a href="@source/Packages/QualiaCoreML/Tests/QualiaCoreMLTests/Resources/Bert/cased-single/manifest.json">single-text</a> or <a href="@source/Packages/QualiaCoreML/Tests/QualiaCoreMLTests/Resources/Bert/uncased-pair/manifest.json">paired-text manifest</a>. The adapter rejects overflow including context and special tokens. It cannot run raw PyTorch weights, dynamic shapes, BPE tokenizers or masked-language heads.</p>
+<h2 id="dictionary">Use dictionary outputs</h2>
+<p><a href="@rootapi/QualiaCoreML/CoreMLQualiaAnalyzer/">CoreMLQualiaAnalyzer</a> accepts a named class label and a string-to-double score dictionary. Its single-text tokenizer splits on ASCII whitespace, optionally lowercases ASCII, truncates content to N−2, appends the separator and pads on the right.</p>
+<p>The <a href="@source/Packages/QualiaCoreML/Tests/QualiaCoreMLTests/Resources/CoreML/exclusive-logits-v2/manifest.json">dictionary manifest</a> has a different schema. This factory assumes a compatible narrative model and continuous haptic hardware.</p>
+@snippet(ModelSession)
+<h2 id="verify">Verify the contract</h2>
+<p>Initialization checks asset inventory, hashes, shapes and tensor types. Verified files are copied to a private temporary directory. Inference is serialized outside the main actor. Cancellation discards a late result even when a synchronous prediction has already begun.</p>
+<p>Choose exclusive softmax, independent sigmoid or declared probabilities. Both adapters leave confidence absent. Review the <a href="@rootguides/narrative/">confidence requirements</a> before selecting a policy. Measure accuracy, latency and energy with the actual deployment assets. Model and dataset licensing is separate from the library license.</p>

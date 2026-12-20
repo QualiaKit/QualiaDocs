@@ -1,0 +1,11 @@
+<p>Keep one feedback object per screen. Its lifetime determines when analysis can begin and when playback has to stop.</p>
+<h2 id="swiftui">Attach the modifier once</h2>
+<p>Declare <code>@StateObject private var feedback = SentimentFeedback()</code> on a main-actor view. Attach <code>.sentimentFeedback(feedback)</code> to the outer container, where it stays mounted while results change. The modifier watches screen visibility and scene activity.</p>
+<p>Wait for <code>isReady</code> before submitting. Calling <code>analyze</code> again supersedes pending work. For a single submit button, disable it while <code>isProcessing</code> is true. Read <code>score</code>, <code>playedHaptic</code> and <code>error</code> after completion.</p>
+<p>Bind a switch with <code>Toggle("Haptics", isOn: $feedback.hapticsEnabled)</code>. Changing the preference clears the previous result, cancels pending work and rebuilds the active session. Turning it back on never replays text.</p>
+<h2 id="uikit">Drive visibility in UIKit</h2>
+<p>Retain <a href="@rootapi/QualiaKit/SentimentFeedback/">SentimentFeedback</a> in the view controller. Update a visibility flag in <code>viewDidAppear</code> and <code>viewWillDisappear</code>. Observe activation and deactivation for the controller’s window scene and recompute whether both conditions hold.</p>
+<p>Call <code>feedback.setActive(true)</code> when the screen is visible and the scene is active. Call <code>feedback.setActive(false)</code> as either condition ends. The object serializes these transitions. Await the returned task’s <code>value</code> when your next step depends on cleanup. Observe failures through <code>feedback.error</code>.</p>
+<h2 id="drafts">Separate drafts from accepted text</h2>
+<p>For a retained session, use <a href="@rootapi/QualiaKit/View/">qualiaReaction</a> with a stable event ID. A changed event ID represents a new accepted action. Give its input a unique ID too. The modifier reports a result on the main actor.</p>
+<p>Use <code>qualiaLiveReaction</code> with a different preview session while typing. The defaults wait 350 ms and require three characters. Draft inputs carry no language, so the session must allow detection. Manage <a href="@rootguides/sessions/">lifecycle transitions</a> for both sessions yourself.</p>

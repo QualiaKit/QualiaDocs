@@ -1,0 +1,10 @@
+<p>A policy reads the scene transition and proposes commands. The session applies user preferences and hardware limits before dispatching them to the renderer.</p>
+<h2 id="custom">Play a single accent</h2>
+<p>Pair the <a href="@rootguides/analyzers/">annotation analyzer</a> with this policy. An impact of 0.79 produces no command. A value of 0.8 reaches the threshold and schedules a transient on the accent channel.</p>
+@snippet(CustomPolicy)
+<p>Pass <code>reaction: .custom(try AuthoredAccentPolicy())</code> to a narrative scene configuration. The policy validates the analyzer’s <code>.impact</code> capability and requires haptic hardware or a recording renderer. Its rationale identifies which branch ran.</p>
+<h2 id="commands">Choose a command</h2>
+<p>Use <code>.play</code> for a one-shot pattern. Start an ongoing effect with <code>.start</code>, adjust it with <code>.replace</code>, and finish with <code>.stop</code>. Scope the <a href="@rootapi/QualiaKit/HapticEffectID/">effect ID</a> to <code>context.effectScope</code>. A policy cannot stop every owner’s effects.</p>
+<p>Use <code>.preservingState</code> for a one-shot rule that leaves ambient state intact. The session applies the intensity ceiling and remaining duration. A replacement cannot extend playback beyond the original deadline.</p>
+<h2 id="execution">Check playback</h2>
+<p><a href="@rootapi/QualiaKit/QualiaExecutionSummary/">QualiaExecutionSummary</a> records each attempted command in order. Compare <code>plannedCommandCount</code> with <code>commands.count</code>, look at <code>suppressions</code> and check <code>failure</code>. For an end-to-end assertion, use the <a href="@rootguides/testing/">recording renderer</a>.</p>

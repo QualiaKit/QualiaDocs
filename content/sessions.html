@@ -1,0 +1,18 @@
+<p>A session owns the evolving state of one story or conversation. Use a separate session for each independent sequence and retain it across accepted inputs.</p>
+<h2 id="configure">Choose a policy</h2>
+<p><a href="@rootapi/QualiaKit/QualiaSession/">QualiaSession</a> validates the analyzer, context, language resolver, policy and renderer when you construct it. Use <code>sentimentPreview</code> for valence or <code>horrorNarrative</code> for suspense and continuous haptics. Both factories require a compatible renderer.</p>
+<p>Use <code>configured</code> for control over every component. For score-only use, choose <code>.noReaction</code> and <code>NoOpHapticRenderer()</code>. This complete factory uses scripted observations from QualiaTesting, so you can run it without a model.</p>
+@snippet(LivingStory)
+<h2 id="process">Accept one event</h2>
+<p>Create a session with <code>try await LivingStory.makeSession(renderer: RecordingHapticRenderer())</code> on the main actor. Call <code>try await session.process(LivingStory.input("build"))</code> and then process <code>"impact"</code>. Pass empty external context. The session supplies the retained fragments itself.</p>
+<p>Await each input before submitting the next if every event matters. A newer accepted request cancels unfinished work. Once a response is committed, cancellation cannot reverse its scene change or a pulse that already played.</p>
+<h2 id="response">Read a response</h2>
+<ul>
+<li><code>observation</code> holds the analyzer output for this input.</li>
+<li><code>transition</code> shows the previous and current scene state plus one-shot events.</li>
+<li><code>reaction</code> contains the planned commands and their rationale.</li>
+<li><code>execution</code> records actual attempts. Check <code>failure</code> even after a successful return. A failed command stops the remaining sequence.</li>
+</ul>
+<h2 id="lifecycle">Leave, return or restart</h2>
+<p>Await <code>session.suspend()</code> when leaving. It stops owned effects and retains bounded context. Await <code>resume()</code> when active again. It accepts fresh input without replay. Use <code>reset()</code> for a new story. It clears the scene and history, but a suspended session still needs to resume.</p>
+<p>These methods throw. Serialize calls and handle cleanup errors before accepting another event. Inspect <code>await session.snapshot</code> for lifecycle, scene revision and retained counts. See <a href="@rootexamples/signal/">Signal</a> for an app that does this around a branching story.</p>
