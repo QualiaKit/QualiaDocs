@@ -29,7 +29,9 @@ class Page(HTMLParser):
         self.targets = set()
         self.snippets = []
         self.examples = []
-        self.example_links = []
+        self.member = None
+        self.inline = False
+        self.inline_examples = {}
         self.pre = None
         self.content = []
         self.feed(html)
@@ -51,10 +53,19 @@ class Page(HTMLParser):
                 self.links.update(item.split()[0] for item in value.split(",") if item.strip())
             elif key == "style":
                 self.links.update(CSS_URL.findall(value))
-        if tag == "a" and dict(attrs).get("class") == "example-link":
-            self.example_links.append(dict(attrs).get("href"))
+        attributes = dict(attrs)
+        if tag == "section" and attributes.get("class") == "member":
+            self.member = attributes["id"]
+        if tag == "details" and attributes.get("class") == "inline-example":
+            if not self.member or "open" in attributes or self.member in self.inline_examples:
+                raise SystemExit(f"Unexpected inline example in {self.path} at {self.member}")
+            self.inline = True
+            self.inline_examples[self.member] = []
         if tag == "pre":
-            self.pre = self.examples if "data-example" in dict(attrs) else self.snippets
+            if self.inline:
+                self.pre = self.inline_examples[self.member]
+            else:
+                self.pre = self.examples if "data-example" in attributes else self.snippets
             self.pre.append("")
 
     def handle_data(self, data):
@@ -64,6 +75,10 @@ class Page(HTMLParser):
             self.content.append(data)
 
     def handle_endtag(self, tag):
+        if tag == "section":
+            self.member = None
+        if tag == "details":
+            self.inline = False
         if tag == "pre":
             self.pre = None
 
@@ -116,10 +131,12 @@ def check_guidance(directory, page, symbol, catalog, agent_index, search_text):
         raise SystemExit(f"Missing canonical destination in the agent index for {route}")
     markdown = (directory / route / "index.md").read_text()
     examples = [catalog[name] for name in symbol["examples"]]
-    anchors = {name: f"#example-{name}" for name in symbol["examples"]}
-    expected = Counter(anchors[item["example"]] for item in symbol["members"].values())
-    if Counter(page.example_links) != expected:
-        raise SystemExit(f"Incorrect example shortcuts for {route}")
+    expected = {
+        urlsplit(member["url"]).fragment: [catalog[member["example"]]["swift"]]
+        for member in symbol["members"].values()
+    }
+    if page.inline_examples != expected:
+        raise SystemExit(f"Incorrect inline member examples for {route}")
     if page.examples != [item["swift"] for item in examples]:
         raise SystemExit(f"Rendered examples differ from the Swift files in {route}")
     content = "".join(page.content)

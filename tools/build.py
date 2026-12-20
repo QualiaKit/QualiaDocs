@@ -177,8 +177,21 @@ def summary(text):
 
 
 def swift_details(symbol):
-    return ('<details class="declaration"><summary>Swift declaration</summary>'
-            + code(symbol["declaration"]) + summary(extra_summary(symbol)) + '</details>')
+    return ('<details class="declaration"><summary>Swift declaration</summary><div>'
+            + code(symbol["declaration"]) + summary(extra_summary(symbol)) + '</div></details>')
+
+
+def example_notes(example):
+    notes = summary(example["outcome"])
+    if "fixture" in example:
+        notes += f'<p><a href="{example["fixture"]}">Open test fixture on GitHub ↗</a></p>'
+    return notes
+
+
+def inline_example(example):
+    return ('<details class="inline-example"><summary>Example</summary><div>'
+            + code(example["swift"], escape(example["title"]), example=True)
+            + example_notes(example) + '</div></details>')
 
 
 def source_link(symbol):
@@ -204,9 +217,7 @@ def reference(symbol, catalog, siblings):
         title = escape(example["title"])
         outline.append(f'<a href="#{anchor}">{title}</a>')
         body.append(f'<h2 id="{anchor}">{title}</h2>')
-        body.append(summary(example["outcome"]))
-        if "fixture" in example:
-            body.append(f'<p><a href="{example["fixture"]}">Open test fixture on GitHub ↗</a></p>')
+        body.append(example_notes(example))
         body.append(code(example["swift"], "Swift example", example=True))
 
     grouped = defaultdict(list)
@@ -220,14 +231,13 @@ def reference(symbol, catalog, siblings):
         for member in members:
             key = member["url"].split("#")[-1]
             title = member["name"]
-            example_id = member["example"]
-            example_title = escape(catalog[example_id]["title"])
+            example = catalog[member["example"]]
             SEARCH.append([f"{name}.{title}", module, route + "#" + key,
                            f"{module}.{name}.{title} " + member["usage"] + " " + extra_summary(member)])
             body.append(f'<section class="member" id="{key}"><h3><a href="#{key}">{breakable_name(title)}</a></h3>'
-                        + summary(member["usage"]) + swift_details(member)
-                        + f'<a class="example-link" href="#example-{example_id}" title="{example_title}">Example ↑</a>'
-                        + source_link(member) + "</section>")
+                        + summary(member["usage"]) + '<div class="member-tools">'
+                        + swift_details(member) + inline_example(example)
+                        + source_link(member) + "</div></section>")
     links = f'<nav class="outline-nav" aria-label="On this page"><h3>On this page</h3>{"".join(outline)}</nav>'
     nav = sidebar("api", {module: {module + "/" + s: s for s in siblings}}, f"{module}/{name}")
     page(route, name, f'<div class="reader">{nav}<article class="reference">{"".join(body)}</article>{links}</div>',

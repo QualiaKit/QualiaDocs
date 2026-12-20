@@ -71,6 +71,7 @@
   "HapticCapabilities": {
     "use": "Check the real renderer before planning an effect. Supply fixed capabilities when testing fallback behavior.",
     "examples": [
+      "CapabilityPresets",
       "PlayAccent",
       "FadeOut"
     ],
@@ -79,12 +80,13 @@
       "supportsContinuousHaptics": "Choose short taps when sustained playback is unavailable.",
       "supportsParameterCurves": "Omit dynamic intensity or sharpness ramps when curves are unavailable.",
       "init(supportsHaptics:supportsContinuousHaptics:supportsParameterCurves:)": "Model a limited device by enabling basic taps and disabling the advanced features.",
-      "unavailable": "Simulate a device with no haptic output to test a silent path.",
-      "full": "Exercise every feature in a fixture. Read actual hardware support at runtime."
+      "unavailable": "All three flags are false. Use this preset to test the visual fallback without a device.",
+      "full": "All three capability flags are true. Use this preset to test the most capable playback path. Read the actual renderer’s capabilities at runtime."
     },
     "memberExamples": {
       "supportsContinuousHaptics": "FadeOut",
-      "supportsParameterCurves": "FadeOut"
+      "supportsParameterCurves": "FadeOut",
+      "supportsHaptics": "PlayAccent"
     }
   },
   "HapticChannel": {

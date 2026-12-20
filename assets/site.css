@@ -787,19 +787,44 @@ pre {
 .reference .member p {
   margin-top: 0.5rem;
 }
-.member .declaration:not([open]) {
-  display: inline-block;
-  margin-right: 1.1rem;
-}
-.example-link {
-  display: inline-block;
-  color: var(--accent);
+.member-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem 1.1rem;
+  margin-top: 0.85rem;
   font-size: 0.88rem;
-  margin-right: 1.1rem;
 }
-.member > .source {
-  display: inline-block;
-  margin-top: 0.6rem;
+.member-tools details {
+  display: contents;
+}
+.member-tools details::details-content {
+  display: contents;
+}
+.member-tools details:not([open]) > div {
+  display: none;
+}
+.member-tools details > div {
+  order: 1;
+  flex-basis: 100%;
+  min-width: 0;
+  font-size: 0.94rem;
+}
+.member-tools .snippet {
+  margin-top: 0;
+}
+.inline-example summary {
+  color: var(--accent);
+}
+.inline-example summary:hover {
+  text-decoration: underline;
+}
+.inline-example .snippet > div {
+  gap: 1rem;
+  padding-block: 0.45rem;
+}
+.inline-example .copy {
+  flex-shrink: 0;
 }
 .reference pre {
   white-space: pre-wrap;

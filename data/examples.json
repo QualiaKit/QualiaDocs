@@ -251,5 +251,9 @@
   "MissingFixture": {
     "title": "Report a missing scripted observation",
     "outcome": "Use an empty fixture to check how a test surfaces a missing observation. The returned ID is `next-line`. In a playback test, supply a matching observation before submitting that input."
+  },
+  "CapabilityPresets": {
+    "title": "Test feedback on three device profiles",
+    "outcome": "Call `checkReaderCues()` to exercise all three branches without hardware. The `.full` preset allows a fade, a taps-only device gets a short accent, and `.unavailable` keeps the visual cue. In the app, pass `renderer.capabilities` to `readerCue(for:)`."
   }
 }

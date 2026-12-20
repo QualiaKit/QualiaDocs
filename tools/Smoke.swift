@@ -7,6 +7,7 @@ import QualiaTesting
 struct ReferenceSmokeTests {
     @MainActor
     static func main() async throws {
+        checkReaderCues()
         let session = try await previewSession()
         let muted = try await muteReader(session)
         precondition(muted.lifecycle == .active)

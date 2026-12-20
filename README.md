@@ -59,7 +59,7 @@ python3 tools/check.py
 
 Review [data/api.json](data/api.json) and update [data/descriptions.json](data/descriptions.json) for types without Swift documentation. Commit the new submodule pointer and reference data together. The current snapshot uses Xcode 27.3. Compiler versions can format signatures differently.
 
-Write the decision a developer needs to make in [data/guidance](data/guidance). Each type needs a `use` paragraph, one or more example IDs and guidance for every member. The first example is the default shortcut. Use `memberExamples` to point particular members to a more relevant example on the page.
+Write the decision a developer needs to make in [data/guidance](data/guidance). Each type needs a `use` paragraph, one or more example IDs and guidance for every member. Each member opens its Swift example in place. By default it shows the first example. Use `memberExamples` to select a more relevant example for a particular member.
 
 Keep complete, copyable Swift files in [snippets](snippets) and their titles, expected outcomes and optional fixture directories in [data/examples.json](data/examples.json). The site build rejects missing coverage and stale names. The site checker compares HTML, Markdown and JSON with the package inventory, guidance and example files.
 
