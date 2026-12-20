@@ -739,8 +739,71 @@ pre {
   border-block: 1px solid var(--line);
   padding-block: 1.1rem;
 }
-#browse-search {
-  margin-top: 1.5rem;
+.catalog-tools, .reference-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.5rem;
+  align-items: center;
+  font-size: 0.9rem;
+  margin-top: 1.4rem;
+}
+.catalog-tools a, .reference-links a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: #a4b9fa;
+}
+.tasks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0 2rem;
+  margin-top: 2rem;
+}
+.tasks a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0.9rem;
+  font-weight: 500;
+  border-bottom: 1px solid var(--line);
+}
+.tasks span, .tasks a:hover {
+  color: var(--accent);
+}
+.declaration {
+  margin-top: 1rem;
+  font-size: 0.94rem;
+}
+.declaration summary {
+  width: fit-content;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.declaration summary:hover {
+  color: var(--accent);
+}
+.declaration .snippet {
+  margin-top: 0.7rem;
+}
+.reference .member p {
+  margin-top: 0.5rem;
+}
+.member .declaration:not([open]) {
+  display: inline-block;
+  margin-right: 1.1rem;
+}
+.example-link {
+  display: inline-block;
+  color: var(--accent);
+  font-size: 0.88rem;
+  margin-right: 1.1rem;
+}
+.member > .source {
+  display: inline-block;
+  margin-top: 0.6rem;
+}
+.reference pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .symbols {
   margin-top: 1.4rem;

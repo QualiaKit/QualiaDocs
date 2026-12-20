@@ -10,7 +10,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from project import PACKAGE, SITE
+from project import PACKAGE, SITE, package_revision
+from reference import BASE, load_reference
 
 QUICK_START = PACKAGE / "Tests/Consumer/Tests/ConsumerTests/SentimentPreview.swift"
 PLACEHOLDER = re.compile(
@@ -27,7 +28,10 @@ class Page(HTMLParser):
         self.links = set()
         self.targets = set()
         self.snippets = []
-        self.in_pre = False
+        self.examples = []
+        self.example_links = []
+        self.pre = None
+        self.content = []
         self.feed(html)
         self.close()
 
@@ -47,17 +51,21 @@ class Page(HTMLParser):
                 self.links.update(item.split()[0] for item in value.split(",") if item.strip())
             elif key == "style":
                 self.links.update(CSS_URL.findall(value))
+        if tag == "a" and dict(attrs).get("class") == "example-link":
+            self.example_links.append(dict(attrs).get("href"))
         if tag == "pre":
-            self.in_pre = True
-            self.snippets.append("")
+            self.pre = self.examples if "data-example" in dict(attrs) else self.snippets
+            self.pre.append("")
 
     def handle_data(self, data):
-        if self.in_pre:
-            self.snippets[-1] += data
+        if self.pre is not None:
+            self.pre[-1] += data
+        else:
+            self.content.append(data)
 
     def handle_endtag(self, tag):
         if tag == "pre":
-            self.in_pre = False
+            self.pre = None
 
 
 def check_link(source, link, pages, files):
@@ -102,7 +110,38 @@ def check_declarations(page, entry):
             raise SystemExit(f"Source link for {identifier} at {suffix} is stale. Regenerate api.json.")
 
 
-def check_reference(pages, search):
+def check_guidance(directory, page, symbol, catalog, agent_index, search_text):
+    route = page.path.removesuffix("index.html")
+    if symbol["url"] != BASE + route or symbol["markdown"] != BASE + route + "index.md" or symbol["markdown"] not in agent_index:
+        raise SystemExit(f"Missing canonical destination in the agent index for {route}")
+    markdown = (directory / route / "index.md").read_text()
+    examples = [catalog[name] for name in symbol["examples"]]
+    anchors = {name: f"#example-{name}" for name in symbol["examples"]}
+    expected = Counter(anchors[item["example"]] for item in symbol["members"].values())
+    if Counter(page.example_links) != expected:
+        raise SystemExit(f"Incorrect example shortcuts for {route}")
+    if page.examples != [item["swift"] for item in examples]:
+        raise SystemExit(f"Rendered examples differ from the Swift files in {route}")
+    content = "".join(page.content)
+    for item in examples:
+        if item["swift"] not in markdown or item["outcome"] not in markdown:
+            raise SystemExit(f"Missing Markdown example in {route}")
+        if item["outcome"].replace("`", "") not in content:
+            raise SystemExit(f"Missing example outcome in {route}")
+    for item in [symbol, *symbol["members"].values()]:
+        destination = item["url"].removeprefix(BASE)
+        if item["usage"].replace("`", "") not in content or item["usage"] not in search_text.get(destination, ""):
+            raise SystemExit(f"Missing HTML or search guidance for {destination}")
+        for field in ("usage", "url", "source", "declaration"):
+            if item[field] not in markdown:
+                raise SystemExit(f"Missing {field} in Markdown for {destination}")
+
+
+def check_reference(directory, pages, search, search_text):
+    data = load_reference(package_revision())
+    if data != json.loads((directory / "api/reference.json").read_text()):
+        raise SystemExit("JSON reference differs from the pinned API and guidance")
+    agent_index = (directory / "llms.txt").read_text()
     entries = json.loads((SITE / "data/api.json").read_text())
     descriptions = json.loads((SITE / "data/descriptions.json").read_text())
     index = pages["api/index.html"]
@@ -119,7 +158,10 @@ def check_reference(pages, search):
             raise SystemExit(f"The API index omits {module}.{name}")
         if not (entry["summary"] or descriptions.get(name)):
             raise SystemExit(f"Missing description for {module}.{name}")
-        check_declarations(pages[route + "index.html"], entry)
+        page = pages[route + "index.html"]
+        check_declarations(page, entry)
+        check_guidance(directory, page, data["symbols"][f"{module}.{name}"],
+                       data["examples"], agent_index, search_text)
         expected[route] = (name, module)
         counts = Counter()
         for member in entry["members"]:
@@ -137,7 +179,7 @@ def check(directory):
     files = {path.relative_to(directory).as_posix() for path in directory.rglob("*")
              if path.is_file() and path.stat().st_size}
     if not {"index.html", "guides/quick-start/index.html", "api/index.html", "search.json"} <= files:
-        raise SystemExit(f"Missing site output in {directory}. Run python3 Website/tools/build.py first.")
+        raise SystemExit(f"Missing site output in {directory}. Run python3 tools/build.py first.")
     pages = {}
     for path in sorted(files):
         if path.endswith(".html"):
@@ -154,10 +196,12 @@ def check(directory):
                 check_link(path, link, pages, files)
 
     search = {}
+    search_text = {}
     index = (directory / "search.json").read_text()
     if PLACEHOLDER.search(index):
         raise SystemExit("Unresolved template token in search.json")
-    for title, group, route, _ in json.loads(index):
+    for title, group, route, body in json.loads(index):
+        search_text[route] = body
         check_link("search.json", route, pages, files)
         if route in search:
             raise SystemExit(f"Duplicate search destination {route}")
@@ -166,10 +210,10 @@ def check(directory):
         if path.startswith(("guides/", "examples/", "releases/")):
             if path.removesuffix("index.html") not in search:
                 raise SystemExit(f"No search result for {path}")
-    check_reference(pages, search)
+    check_reference(directory, pages, search, search_text)
     if QUICK_START.read_text().strip() not in pages["guides/quick-start/index.html"].snippets:
         raise SystemExit(f"Quick start must contain the SwiftUI screen from {QUICK_START}")
-    print(f"Verified {len(pages)} pages, {len(search)} search destinations, API declarations and Quick start")
+    print(f"Verified {len(pages)} pages, {len(search)} search destinations, declarations, guidance, Swift examples, Markdown, JSON and Quick start")
 
 
 if __name__ == "__main__":

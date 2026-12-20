@@ -10,9 +10,9 @@ from html import escape, unescape
 from pathlib import Path
 
 from project import PACKAGE, SITE, package_revision
+from reference import REPO, export_reference, extra_summary, load_reference
 
 OUTPUT = SITE / "dist"
-REPO = "https://github.com/QualiaKit/QualiaKit"
 VERSION = "4.0.0-rc.1"
 REVISION = package_revision()
 SOURCE = f"{REPO}/blob/{REVISION}"
@@ -103,7 +103,8 @@ def page(path, title, body, category="", description=""):
     (folder / "index.html").write_text(html + "\n")
 
 
-def code(text, label="Swift"):
+def code(text, label="Swift", *, example=False):
+    marker = " data-example" if example else ""
     tokens = r'("[^"\n]*"|\b(?:try|catch|do|let|var|private|public|func|struct|class|enum|throws|throw|init|if|else|guard|return|in|import|some|case|static|async|await|true|false|nil|actor|typealias|protocol|extension)\b|\b[A-Z]\w*\b)'
     chunks = re.split(tokens, text.strip())
     for i, chunk in enumerate(chunks):
@@ -113,7 +114,7 @@ def code(text, label="Swift"):
             value = f'<span class="{role}">{value}</span>'
         chunks[i] = value
     return (f'<div class="snippet"><div>{label}<button class="copy">@copyicon<span>Copy</span></button></div>'
-            f'<pre tabindex="0"><code>{"".join(chunks)}</code></pre></div>')
+            f'<pre tabindex="0"{marker}><code>{"".join(chunks)}</code></pre></div>')
 
 
 def snippet(name):
@@ -175,58 +176,94 @@ def summary(text):
                    for line in text.split("\n\n") if line)
 
 
+def swift_details(symbol):
+    return ('<details class="declaration"><summary>Swift declaration</summary>'
+            + code(symbol["declaration"]) + summary(extra_summary(symbol)) + '</details>')
+
+
 def source_link(symbol):
-    line = f'#L{symbol["line"]}' if symbol["line"] else ""
-    return f'<a class="source" href="@source/{symbol["path"]}{line}">View source</a>'
+    return f'<a class="source" href="{symbol["source"]}">View source</a>'
 
 
-def reference(symbol, descriptions, siblings):
+def reference(symbol, catalog, siblings):
     name, module = symbol["name"], symbol["module"]
     route = f"api/{module}/{name}/"
-    description = symbol["summary"] or descriptions.get(name, "")
-    SEARCH.append([name, module, route, description])
+    examples = [catalog[key] for key in symbol["examples"]]
+    keywords = " ".join(example["title"] + " " + example["outcome"] for example in examples)
+    SEARCH.append([name, module, route, " ".join([symbol["usage"], symbol["summary"], f"{module}.{name}", keywords])])
     body = [f'<div class="trail"><a href="@rootapi/">API reference</a> / '
             f'<a href="@rootapi/#{module}">{module}</a> / {symbol["kind"]}</div>',
-            f'<h1>{breakable_name(name)}</h1>', summary(description), code(symbol["declaration"]), source_link(symbol)]
+            f'<h1>{breakable_name(name)}</h1>', summary(symbol["usage"]),
+            f'<nav class="reference-links" aria-label="Reference formats">{source_link(symbol)}'
+            '<a href="index.md">Markdown</a><a href="@rootapi/reference.json">All APIs in JSON</a></nav>',
+            swift_details(symbol)]
+    outline = []
+    for key in symbol["examples"]:
+        anchor = f"example-{key}"
+        example = catalog[key]
+        title = escape(example["title"])
+        outline.append(f'<a href="#{anchor}">{title}</a>')
+        body.append(f'<h2 id="{anchor}">{title}</h2>')
+        body.append(summary(example["outcome"]))
+        if "fixture" in example:
+            body.append(f'<p><a href="{example["fixture"]}">Open test fixture on GitHub ↗</a></p>')
+        body.append(code(example["swift"], "Swift example", example=True))
+
     grouped = defaultdict(list)
-    for member in symbol["members"]:
+    for member in symbol["members"].values():
         grouped[member["kind"]].append(member)
     headings = {"init": "Initializers", "case": "Cases", "property": "Properties", "method": "Methods"}
-    outline = []
     for kind, members in grouped.items():
         label = headings[kind]
         body.append(f'<h2 id="{kind}">{label}</h2>')
         outline.append(f'<a href="#{kind}">{label}</a>')
-        for i, member in enumerate(members):
-            key = f"{kind}-{i}"
+        for member in members:
+            key = member["url"].split("#")[-1]
             title = member["name"]
-            SEARCH.append([f"{name}.{title}", module, route + "#" + key, member["summary"]])
+            example_id = member["example"]
+            example_title = escape(catalog[example_id]["title"])
+            SEARCH.append([f"{name}.{title}", module, route + "#" + key,
+                           f"{module}.{name}.{title} " + member["usage"] + " " + extra_summary(member)])
             body.append(f'<section class="member" id="{key}"><h3><a href="#{key}">{breakable_name(title)}</a></h3>'
-                        + summary(member["summary"]) + code(member["declaration"]) + source_link(member) + "</section>")
-    links = f'<nav class="outline-nav" aria-label="On this page"><h3>On this page</h3>{"".join(outline)}</nav>' if outline else ""
+                        + summary(member["usage"]) + swift_details(member)
+                        + f'<a class="example-link" href="#example-{example_id}" title="{example_title}">Example ↑</a>'
+                        + source_link(member) + "</section>")
+    links = f'<nav class="outline-nav" aria-label="On this page"><h3>On this page</h3>{"".join(outline)}</nav>'
     nav = sidebar("api", {module: {module + "/" + s: s for s in siblings}}, f"{module}/{name}")
-    page(route, name, f'<div class="reader">{nav}<article>{"".join(body)}</article>{links}</div>',
-         description=description[:155] or symbol["declaration"])
+    page(route, name, f'<div class="reader">{nav}<article class="reference">{"".join(body)}</article>{links}</div>',
+         description=symbol["usage"].replace("`", "")[:155])
 
 
 def api():
-    symbols = json.loads((SITE / "data/api.json").read_text())
-    descriptions = json.loads((SITE / "data/descriptions.json").read_text())
+    data = load_reference(REVISION)
+    symbols = data["symbols"].values()
     modules = "".join(f'<a href="#{module}">{module}</a>' for module in MODULES)
     index = ['<div class="listing catalog"><h1>API reference</h1>',
-             '<p>Browse declarations by product or search for a Swift type or member.</p>',
-             '<button class="outline" id="browse-search">Search all symbols</button>',
-             f'<nav class="modules" aria-label="Products">{modules}</nav>']
+             '<p>Find the Swift API for a task, try an example, or look up a type or member.</p>',
+             '<div class="catalog-tools"><button class="outline" id="browse-search">Search all symbols</button>'
+             '<a href="@rootllms.txt">Index for agents</a><a href="reference.json">Full reference in JSON</a></div>',
+             '<nav class="tasks" aria-label="Common tasks">']
+    for label, module, name in [
+        ("Score a message", "QualiaKit", "AppleSentimentAnalyzer"),
+        ("Add feedback in SwiftUI", "QualiaKit", "View"),
+        ("Play a heartbeat", "QualiaKit", "HeartbeatPatternFactory"),
+        ("Build a reading session", "QualiaKit", "QualiaSession"),
+        ("Diagnose model loading", "QualiaCoreML", "CoreMLRuntimeError"),
+        ("Test without a device", "QualiaTesting", "QualiaSessionHarness"),
+    ]:
+        index.append(f'<a href="@rootapi/{module}/{name}/">{label} <span aria-hidden="true">→</span></a>')
+    index.append(f'</nav><nav class="modules" aria-label="Products">{modules}</nav>')
     for module, description in MODULES.items():
         entries = [item for item in symbols if item["module"] == module]
         names = [entry["name"] for entry in entries]
         index.append(f'<section id="{module}"><h2>{module}</h2><p>{description}</p><div class="symbols">')
         for entry in entries:
-            reference(entry, descriptions, names)
+            reference(entry, data["examples"], names)
             name = entry["name"]
             index.append(f'<a href="@rootapi/{module}/{name}/">{breakable_name(name)}</a>')
         index.append("</div></section>")
     page("api", "API reference", "".join(index) + "</div>")
+    export_reference(OUTPUT, data)
 
 
 def preview_package():

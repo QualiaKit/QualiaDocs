@@ -1,0 +1,175 @@
+{
+  "HapticEngine": {
+    "use": "Maintain an existing emotion-based playback screen. This legacy engine shares settings across callers. Use a scoped QualiaKit renderer for independent sessions.",
+    "examples": [
+      "LegacyPattern"
+    ],
+    "members": {
+      "shared": "Access the shared pattern registry and playback provider from existing code.",
+      "baseIntensity": "Affects later plays without an explicit intensity. Other clients can update the same setting.",
+      "prepareHaptics()": "Ask the platform provider to prepare before an interactive preview.",
+      "register(pattern:for:)": "Replace the default pattern for an emotion across users of this shared engine.",
+      "play(for:intensity:)": "Play the registered or built-in pattern. Pass an intensity to override the shared gain for this call.",
+      "stopLooping()": "Call when the screen closes to end a repeating intense cue."
+    }
+  },
+  "HapticEvent": {
+    "use": "Describe one event for the legacy Qualia module. Use seconds for timing and normalized floats for the feel of the cue.",
+    "examples": [
+      "LegacyPattern"
+    ],
+    "members": {
+      "delay": "Offset the event from the beginning of the pattern. Use 0.1 for a 100 ms delay.",
+      "intensity": "Set event strength before the provider applies its base multiplier.",
+      "sharpness": "Move toward one for a crisp tap or zero for a softer texture.",
+      "isTransient": "Choose true for a tap. The legacy iOS provider derives sustained length from the pattern.",
+      "init(delay:intensity:sharpness:isTransient:)": "Pass a nonnegative offset and normalized values. This initializer does not perform the modern descriptor checks."
+    }
+  },
+  "HapticManager": {
+    "use": "This legacy namespace has no public members. Its shared provider is internal. Use `HapticEngine.shared` for the public entry point or pass a provider directly to your own code.",
+    "examples": [
+      "LegacyPattern"
+    ],
+    "members": {}
+  },
+  "HapticPattern": {
+    "use": "Group legacy events into a single cue attached to an emotion.",
+    "examples": [
+      "LegacyPattern"
+    ],
+    "members": {
+      "events": "Order the taps by their delay to make a sequence easy to inspect.",
+      "looping": "Enable only when the host can explicitly stop repeated playback.",
+      "loopDuration": "Set the repeat interval in seconds. The iOS provider defaults to 1.5 seconds for a loop.",
+      "init(events:looping:loopDuration:)": "For a one-shot, supply just the events. Add a positive repeat interval when enabling looping."
+    }
+  },
+  "HapticProvider": {
+    "use": "Use the legacy provider interface when an existing feature needs interchangeable physical, silent and mock output.",
+    "examples": [
+      "SelectProvider",
+      "MockLoop"
+    ],
+    "members": {
+      "prepare()": "Prepare device resources before the first interaction.",
+      "play(pattern:baseIntensity:)": "Pass the unscaled pattern and a normalized multiplier for the whole cue.",
+      "stopLooping()": "End repeating output when leaving the feature or changing playback mode."
+    },
+    "memberExamples": {
+      "play(pattern:baseIntensity:)": "MockLoop",
+      "stopLooping()": "MockLoop"
+    }
+  },
+  "IOSHapticProvider": {
+    "use": "Choose for direct legacy playback on iOS. The provider handles device availability internally.",
+    "examples": [
+      "SelectProvider"
+    ],
+    "members": {
+      "init()": "Create once and retain the instance so it can stop its current loop.",
+      "prepare()": "Request engine startup ahead of the first preview.",
+      "play(pattern:baseIntensity:)": "Applies the base gain and stops the previous loop before playing this pattern.",
+      "stopLooping()": "End a repeating cue explicitly on screen dismissal."
+    }
+  },
+  "MockHapticProvider": {
+    "use": "Record legacy provider calls in a test. Use one fresh instance per test or reset between cases.",
+    "examples": [
+      "MockLoop"
+    ],
+    "members": {
+      "playedPatterns": "Check the ordered patterns received from the feature under test.",
+      "playedIntensities": "Compare the gain at the same index as its corresponding pattern.",
+      "prepareCalled": "Assert the host requested preparation before attempting playback.",
+      "isLooping": "Check whether the latest play requested looping and whether it was stopped.",
+      "init()": "Start with empty recordings and both flags false.",
+      "prepare()": "Marks preparation as requested without starting an engine.",
+      "play(pattern:baseIntensity:)": "Stores the pattern and multiplier and updates the looping flag.",
+      "stopLooping()": "Clears the looping flag while keeping prior recordings available.",
+      "reset()": "Clear recorded plays and restore both flags before reusing the mock."
+    }
+  },
+  "NLTaggerProvider": {
+    "use": "Use for an existing Qualia client that relies on Apple’s language framework. The score uses the legacy signed scale.",
+    "examples": [
+      "LegacyTone"
+    ],
+    "members": {
+      "init()": "Create without additional model files and inject into a legacy client.",
+      "analyzeSentiment(_:language:)": "Provide nonempty text. Short inputs under ten words receive an English tag in this implementation. The score is scaled through tanh."
+    }
+  },
+  "NoOpHapticProvider": {
+    "use": "Keep the same legacy call path when a screen must remain silent. Use a mock when you need assertions.",
+    "examples": [
+      "SelectProvider"
+    ],
+    "members": {
+      "init()": "Create this lightweight provider for a silent legacy feature.",
+      "prepare()": "Safe to call during setup with no hardware allocation.",
+      "play(pattern:baseIntensity:)": "Accepts the pattern and intensity without recording or playing the request.",
+      "stopLooping()": "Safe to call during shared teardown because no loop is running."
+    }
+  },
+  "QualiaClient": {
+    "use": "Maintain an existing emotion-based integration with signed scores. Use the modern session API for structured results and renderer failures.",
+    "examples": [
+      "LegacyTone"
+    ],
+    "members": {
+      "init(config:)": "Uses the built-in language provider and shared engine. Choose silent configuration for classification only.",
+      "init(provider:config:)": "Inject your own signed-score provider. Keyword matches can still resolve before the provider runs.",
+      "analyze(_:)": "Read an emotion and signed score without playback. A provider error becomes zero in this client.",
+      "analyzeAndFeel(_:)": "Runs the same analysis and requests playback only when automatic haptics are enabled.",
+      "feel(_:)": "Request an explicit cue even if automatic playback is disabled.",
+      "register(pattern:for:)": "Change the shared mapping for one emotion before playing it.",
+      "textContainsConcept(_:keyword:)": "Checks word lemmas against a keyword. Automatic emotion overrides use substring matching separately."
+    }
+  },
+  "QualiaConfiguration": {
+    "use": "Customize an existing Qualia client’s automatic playback and keyword overrides.",
+    "examples": [
+      "LegacyTone"
+    ],
+    "members": {
+      "autoPlayHaptics": "Switch off to keep `analyzeAndFeel` silent. Explicit `feel` still requests playback.",
+      "hapticIntensity": "Set the shared gain used when this client plays a cue.",
+      "hapticDelay": "Use seconds for delayed playback. A positive value schedules work after analysis.",
+      "intenseKeywords": "Use lowercase substrings. An intense match wins before a mysterious match and returns 0.9.",
+      "mysteriousKeywords": "Choose lowercase cues that should return 0.7 without asking the provider.",
+      "loadKeywordsFromBundle()": "Reads `QualiaKeywords.plist` from the main bundle and falls back to built-in lists if loading fails.",
+      "init(autoPlayHaptics:hapticIntensity:hapticDelay:intenseKeywords:mysteriousKeywords:)": "Supply empty arrays to turn off keyword overrides or nil to use bundled defaults.",
+      "standard": "Enable immediate automatic cues at full gain.",
+      "silent": "Disable automatic playback for a score-only flow.",
+      "testing": "Disable automatic playback in tests. Keyword rules remain enabled.",
+      "accessibility": "Start with half gain and keep automatic playback enabled."
+    }
+  },
+  "SenseEmotion": {
+    "use": "Interpret legacy emotion categories alongside their signed score. Keyword rules can select a category before a provider runs.",
+    "examples": [
+      "LegacyTone"
+    ],
+    "members": {
+      "neutral": "Includes ordinary provider scores between −0.2 and 0.2 inclusive. Provider failure can also land here.",
+      "positive": "A score above 0.2 selects this category. Recognized positive negations can short-circuit scoring.",
+      "negative": "A provider score below −0.2 selects this category.",
+      "intense": "A configured intense keyword returns 0.9. Its default pattern loops, so provide a stop path.",
+      "mysterious": "A configured mysterious keyword returns 0.7 after higher-priority rules have been checked."
+    }
+  },
+  "SentimentProvider": {
+    "use": "Implement this interface for a signed sentiment model used by the legacy client.",
+    "examples": [
+      "LegacyTone",
+      "LegacyProvider"
+    ],
+    "members": {
+      "analyzeSentiment(_:language:)": "Return a signed score around zero. Call the provider directly when you need to handle thrown failures yourself."
+    },
+    "memberExamples": {
+      "analyzeSentiment(_:language:)": "LegacyProvider"
+    }
+  }
+}

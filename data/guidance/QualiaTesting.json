@@ -1,0 +1,215 @@
+{
+  "ControlledAnalyzer": {
+    "use": "Control the order in which in-flight predictions finish to test cancellation races without arbitrary delays.",
+    "examples": [
+      "ControlledDraft"
+    ],
+    "members": {
+      "capabilities": "Advertise the same outputs as the production adapter you are replacing.",
+      "identity": "Identify synthetic observations returned by the convenience completion method.",
+      "init(capabilities:identity:cancellationBehavior:)": "Choose whether pending analysis honors cancellation. Ignoring it lets a test simulate a late result.",
+      "requests": "Inspect all captured inputs in submission order. Use only synthetic text in these tests.",
+      "pendingRequests": "Find requests that still need completion before ending the test.",
+      "analyze(_:)": "Start this in a task. It suspends until the test supplies a result or cancellation is honored.",
+      "waitForRequest(number:)": "Wait for a positive one-based request number before completing it. This avoids scheduler-dependent sleeps.",
+      "complete(_:with:)": "Supply a specific failure or a deliberately malformed observation to exercise contract checks.",
+      "complete(_:dimensions:signals:)": "Generate an observation from the captured ID, language and analyzer identity. The input must include a language.",
+      "cancelAll()": "Release outstanding requests and waiters during teardown, especially when cancellation was ignored.",
+      "clearHistory()": "Release captured inputs between phases. Request numbering continues and pending work needs separate cleanup."
+    }
+  },
+  "ControlledAnalyzer.CancellationBehavior": {
+    "use": "Test both cooperative cancellation and a provider that completes work after the caller has moved on.",
+    "examples": [
+      "ControlledDraft"
+    ],
+    "members": {
+      "respect": "Use for normal cancellation propagation. A cancelled pending request can no longer be completed.",
+      "ignore": "Finish the request explicitly after cancellation to verify the session discards its stale result."
+    }
+  },
+  "ControlledAnalyzer.Request": {
+    "use": "Identify a suspended call even when several requests contain identical text.",
+    "examples": [
+      "ControlledDraft"
+    ],
+    "members": {
+      "number": "Use the one-based sequence as the completion key. It is independent of the app’s input ID.",
+      "input": "Inspect the actual language and context passed by the preparer. Keep captured text synthetic."
+    }
+  },
+  "FixtureAnalyzer": {
+    "use": "Test a policy with known scores so changes to a language model cannot change your expected tap count.",
+    "examples": [
+      "ScriptedTap"
+    ],
+    "members": {
+      "capabilities": "Declare the actual dimensions, languages and signals used in the scripted observations.",
+      "init(capabilities:observations:)": "Index observations by unique input ID. Duplicate keys throw before the test starts.",
+      "analyze(_:)": "Submit the matching key. Text is never classified and a missing key throws `missingFixture`."
+    }
+  },
+  "HapticRecordingEntry": {
+    "use": "Inspect a recording renderer’s ordered history to explain a failed or missing command.",
+    "examples": [
+      "FailedAttempt"
+    ],
+    "members": {
+      "sequence": "Compare this counter when multiple commands share a timestamp.",
+      "timestamp": "Compare with the injected clock to verify spacing between cues.",
+      "command": "Match the exact pattern, channel and effect ID the policy attempted.",
+      "result": "A command in history can have failed. Check this before asserting successful playback.",
+      "activeEffects": "Inspect the snapshot after this attempt to find a loop that survived or disappeared.",
+      "owner": "Check which session issued a scoped command. Direct unowned commands can have no owner.",
+      "init(sequence:timestamp:command:result:activeEffects:owner:)": "Build an expected entry to compare sequence, time, outcome and retained effects in one assertion."
+    }
+  },
+  "HapticRecordingLifecycleEvent": {
+    "use": "Verify engine lifecycle independently of the command list in a renderer test.",
+    "examples": [
+      "SuspendedReset"
+    ],
+    "members": {
+      "prepare": "Check that setup ran before the first attempted tap.",
+      "suspend": "Assert that backgrounding reached the renderer when testing direct lifecycle handling.",
+      "stopOwnedEffects(_:)": "Match the departing session’s owner to ensure cleanup was scoped.",
+      "resume": "Check that recovery was attempted before new work began.",
+      "engineInterruption": "Verify interruption handling separately from an app-requested suspension.",
+      "engineReset(_:)": "Inspect the associated recovery result to find failed, ignored or suppressed resets."
+    }
+  },
+  "HapticRecordingResult": {
+    "use": "Use recorded outcomes to test error paths without physical hardware.",
+    "examples": [
+      "FailedAttempt"
+    ],
+    "members": {
+      "success": "Count a successful attempt only after checking its command kind.",
+      "failure(_:)": "Compare the recorded error with the failure injected by your test."
+    }
+  },
+  "HapticResetRecoveryResult": {
+    "use": "Distinguish a recovered engine from a reset during inactivity in a deterministic test.",
+    "examples": [
+      "SuspendedReset"
+    ],
+    "members": {
+      "success": "Assert the renderer returned to ready and check what effects survived.",
+      "failure(_:)": "Inspect the injected failure and exercise preparation again before dispatch.",
+      "ignoredWhileIdle": "The renderer was not ready. Verify a reset did not activate an idle engine.",
+      "suppressedWhileSuspended": "Verify that a reset cannot restart playback while the app is suspended."
+    }
+  },
+  "QualiaSessionHarness": {
+    "use": "Drive a complete session with deterministic timing and inspect the resulting commands without an iPhone.",
+    "examples": [
+      "ScriptedTap"
+    ],
+    "members": {
+      "clock": "Use this same clock for assertions about elapsed scene time and recorded playback.",
+      "renderer": "Inspect attempts, active effects and lifecycle events or inject the next failure.",
+      "session": "Call ordinary session APIs such as suspension and preference updates inside a test.",
+      "init(analyzer:configuration:clock:capabilities:)": "Supply scripted observations and the configuration under test. Choose limited capabilities to exercise fallback paths.",
+      "advance(by:)": "Advance virtual time and expire bounded effects even when no new text arrives.",
+      "process(_:advancingBy:)": "Advance first, then submit. This lets a test specify the exact gap between passages.",
+      "reset()": "Clear the session timeline. Call the renderer’s history reset separately when starting a new assertion window."
+    }
+  },
+  "QualiaTestingError": {
+    "use": "Treat these errors as fixture or test coordination problems before investigating app behavior.",
+    "examples": [
+      "MissingFixture"
+    ],
+    "members": {
+      "duplicateFixture(_:)": "Give each scripted observation a unique input ID.",
+      "missingFixture(_:)": "Add an observation for the requested ID or fix the test’s key.",
+      "unknownRequest(_:)": "Check the one-based request number and whether it was already completed, cancelled or cleared.",
+      "missingLanguage": "Pass a tagged input to the controlled analyzer’s score-based completion helper.",
+      "nonMonotonicTime": "Move the test clock forward or create a fresh clock for an earlier timeline.",
+      "invalidWaitCount": "Wait for at least one sleeper or use a positive request number."
+    }
+  },
+  "RecordingHapticRenderer": {
+    "use": "Replace the physical renderer in tests that need lifecycle, timing, ownership or failure assertions.",
+    "examples": [
+      "FailedAttempt",
+      "SuspendedReset",
+      "ScriptedTap"
+    ],
+    "members": {
+      "capabilities": "Set these at construction to emulate limited hardware during policy validation.",
+      "history": "Inspect ordered attempts with outcomes, timestamps and effect snapshots.",
+      "lifecycleHistory": "Verify prepare, suspend, recovery and owned cleanup independently of playback commands.",
+      "activeEffects": "Check whether a loop still exists after a stop, replacement or expiration.",
+      "lifecycleState": "Assert readiness after simulated resets and interruptions.",
+      "lastLifecycleError": "Inspect the last recovery failure when no playback command was involved.",
+      "isPrepared": "Check readiness before testing the first direct command.",
+      "isSuspended": "Assert suspension suppresses reset recovery until resumed.",
+      "commands": "Use this shortcut for command ordering. Include history when failures matter.",
+      "activeEffectHistory": "Compare active loops after each recorded attempt without reconstructing the sequence manually.",
+      "init(capabilities:now:)": "Inject a time provider when verifying deadlines. Otherwise timestamps start and stay at zero.",
+      "prepare()": "Call before sending direct commands. Unsupported capabilities cause setup to throw.",
+      "execute(_:)": "Record a direct attempt and catch failures to inspect the resulting history.",
+      "execute(_:ownedBy:)": "Use the scoped variant to exercise isolation between two readers.",
+      "stopEffects(ownedBy:)": "Verify cleanup removes only effects belonging to the departing owner.",
+      "suspend()": "Simulate app inactivity and check that playback stops.",
+      "resume()": "Exercise recovery before sending a fresh command. Handle simulated startup errors.",
+      "simulateEngineInterruption()": "Exercise the path where system interruption invalidates active playback.",
+      "simulateEngineReset()": "Simulate a restart while ready, idle or suspended and inspect the recovery event.",
+      "expireEffects()": "Call after advancing an injected clock manually so elapsed playback deadlines take effect.",
+      "failNext(with:)": "Schedule one failure just before the operation under test. Setup or recovery may consume it.",
+      "resetHistory()": "Clear command and lifecycle records and restart sequence numbering. Stop active playback separately."
+    },
+    "memberExamples": {
+      "lifecycleHistory": "SuspendedReset",
+      "lifecycleState": "SuspendedReset",
+      "lastLifecycleError": "SuspendedReset",
+      "isSuspended": "SuspendedReset",
+      "suspend()": "SuspendedReset",
+      "resume()": "SuspendedReset",
+      "simulateEngineReset()": "SuspendedReset",
+      "capabilities": "ScriptedTap",
+      "commands": "ScriptedTap",
+      "init(capabilities:now:)": "ScriptedTap"
+    }
+  },
+  "RecordingQualiaDiagnosticsSink": {
+    "use": "Retain bounded diagnostic events in memory for tests or an opt-in inspector. New events drop once the buffer fills.",
+    "examples": [
+      "DiagnosticSnapshot"
+    ],
+    "members": {
+      "init(capacity:)": "Choose a capacity in 1…65,536. Size it for the busiest expected test sequence.",
+      "entries": "Read a snapshot without releasing entries when assertions need multiple passes.",
+      "droppedEventCount": "Check this before trusting a trace. A nonzero value means newer events were lost.",
+      "record(_:)": "Appends synchronously while space remains and advances the sequence even on a drop.",
+      "drain()": "Take the recorded entries and free space for more. Sequence numbers continue across drains."
+    }
+  },
+  "RecordingQualiaDiagnosticsSink.Entry": {
+    "use": "Keep original event order when joining several snapshots from the same recording sink.",
+    "examples": [
+      "DiagnosticSnapshot"
+    ],
+    "members": {
+      "sequence": "Look for gaps after a drain and compare with the sink’s dropped count.",
+      "event": "Pattern-match the structured value directly or map entries to events for a decision report."
+    }
+  },
+  "TestQualiaClock": {
+    "use": "Advance debounce timers, cooldowns and analysis delays deterministically without waiting for wall time.",
+    "examples": [
+      "WaitForDebounce"
+    ],
+    "members": {
+      "init(now:)": "Choose a shared starting instant for the session and renderer, usually zero.",
+      "now": "Read the current simulated instant when recording command times.",
+      "pendingSleepCount": "Assert how many tasks are waiting before advancing the clock.",
+      "advance(by:)": "Move forward by a nonnegative amount and wake sleepers whose deadlines are due.",
+      "advance(to:)": "Jump to a known deadline. Earlier targets throw `nonMonotonicTime`.",
+      "sleep(for:)": "Start the sleep in a separate task so the test remains free to advance time.",
+      "waitUntilSleeping(count:)": "Wait for the requested positive number of registered sleepers to avoid racing task startup.",
+      "cancelAll()": "Release outstanding sleepers and waiters with cancellation at teardown."
+    }
+  }
+}

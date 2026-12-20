@@ -1,0 +1,138 @@
+"""Combine the public Swift inventory and editorial guidance for every output format."""
+
+import json
+from collections import Counter
+from pathlib import Path
+
+from project import SITE
+
+BASE = "https://qualiakit.github.io/QualiaDocs/"
+REPO = "https://github.com/QualiaKit/QualiaKit"
+FIXTURES = "Packages/QualiaCoreML/Tests/QualiaCoreMLTests/Resources"
+DATA = SITE / "data"
+
+
+def read_json(path):
+    return json.loads(path.read_text())
+
+
+def require_keys(entries, expected, label):
+    missing = set(expected) - entries.keys()
+    stale = entries.keys() - set(expected)
+    if missing or stale:
+        raise SystemExit(f"{label} mismatch. Missing {sorted(missing)}, stale {sorted(stale)}")
+
+
+def examples(revision):
+    catalog = read_json(DATA / "examples.json")
+    folder = SITE / "snippets"
+    require_keys(catalog, [p.stem for p in folder.glob("*.swift")], "Swift example files")
+    for name, item in catalog.items():
+        item["swift"] = (folder / f"{name}.swift").read_text().strip()
+        if not all(item[field].strip() for field in ("title", "outcome", "swift")):
+            raise SystemExit(f"Incomplete example {name}")
+        if "fixture" in item:
+            item["fixture"] = f'{REPO}/tree/{revision}/{FIXTURES}/{item["fixture"]}'
+    return catalog
+
+
+def documented(symbol, usage, url, revision):
+    if not usage.strip():
+        raise SystemExit(f"Empty guidance at {url}")
+    return {
+        "name": symbol["name"], "kind": symbol["kind"],
+        "usage": usage, "summary": symbol["summary"] or usage, "declaration": symbol["declaration"],
+        "url": url, "source": f'{REPO}/blob/{revision}/{symbol["path"]}#L{symbol["line"]}',
+    }
+
+
+def load_reference(revision):
+    inventory = read_json(DATA / "api.json")
+    descriptions = read_json(DATA / "descriptions.json")
+    notes = {p.stem: read_json(p) for p in (DATA / "guidance").glob("*.json")}
+    require_keys(notes, [t["module"] for t in inventory], "Modules")
+    for module, content in notes.items():
+        require_keys(content, [t["name"] for t in inventory if t["module"] == module], module)
+
+    snippets = examples(revision)
+    used = set()
+    symbols = {}
+    for entry in inventory:
+        module, name = entry["module"], entry["name"]
+        identifier = f"{module}.{name}"
+        note = notes[module][name]
+        names = [m["name"] for m in entry["members"]]
+        require_keys(note["members"], names, identifier)
+        if len(set(names)) != len(names):
+            raise SystemExit(f"Ambiguous member names in {identifier}")
+        selected = note["examples"]
+        if not selected or len(set(selected)) != len(selected) or set(selected) - snippets.keys():
+            raise SystemExit(f"Missing, duplicate or unknown example for {identifier}")
+        overrides = note.get("memberExamples", {})
+        if overrides.keys() - set(names) or set(overrides.values()) - set(selected):
+            raise SystemExit(f"Unknown member or example shortcut for {identifier}")
+        used.update(selected)
+        url = f"{BASE}api/{module}/{name}/"
+        symbol = documented(entry, note["use"], url, revision)
+        symbol["summary"] = entry["summary"] or descriptions[name]
+        symbol.update(module=module, markdown=url + "index.md", examples=selected, members={})
+        counts = Counter()
+        for member in entry["members"]:
+            title, kind = member["name"], member["kind"]
+            target = f"{url}#{kind}-{counts[kind]}"
+            counts[kind] += 1
+            item = documented(member, note["members"][title], target, revision)
+            item["example"] = overrides.get(title, selected[0])
+            symbol["members"][title] = item
+        symbols[identifier] = symbol
+    require_keys(snippets, used, "Examples used by the reference")
+    return {"schemaVersion": 1, "revision": revision, "symbols": symbols, "examples": snippets}
+
+
+def extra_summary(symbol):
+    return symbol["summary"] if symbol["summary"] != symbol["usage"] else ""
+
+
+def declaration(symbol):
+    return [extra_summary(symbol), f'```swift\n{symbol["declaration"]}\n```', f'[Source]({symbol["source"]})']
+
+
+def markdown(symbol, catalog, revision):
+    parts = [
+        f'# {symbol["module"]}.{symbol["name"]}',
+        f'[API reference]({symbol["url"]}) · QualiaKit revision `{revision}`',
+        symbol["usage"], *declaration(symbol),
+    ]
+    for name in symbol["examples"]:
+        example = catalog[name]
+        parts += [f'## {example["title"]}', example["outcome"]]
+        if "fixture" in example:
+            parts.append(f'[Test fixture]({example["fixture"]})')
+        parts.append(f'```swift\n{example["swift"]}\n```')
+    for member in symbol["members"].values():
+        example = member["example"]
+        link = f'[{catalog[example]["title"]}]({symbol["url"]}#example-{example})'
+        parts += [f'## [`{member["name"]}`]({member["url"]})', member["usage"], link, *declaration(member)]
+    return "\n\n".join(part for part in parts if part) + "\n"
+
+
+def export_reference(output: Path, data):
+    revision = data["revision"]
+    index = [
+        "# QualiaKit", "",
+        f"> Swift API reference for package revision {revision}.",
+        "> QualiaKit is the current API. Qualia and QualiaBert are legacy modules.", "",
+        f"- [Quick start]({BASE}guides/quick-start/)",
+        f"- [Full API as JSON]({BASE}api/reference.json)",
+        "  Look up symbols by Module.Type, members by Swift name, and examples by ID.", "",
+    ]
+    current = None
+    for symbol in data["symbols"].values():
+        if current != symbol["module"]:
+            current = symbol["module"]
+            index.extend(["", f"## {current}", ""])
+        index.append(f'- [{current}.{symbol["name"]}]({symbol["markdown"]}) — {symbol["usage"]}')
+        path = output / "api" / current / symbol["name"] / "index.md"
+        path.write_text(markdown(symbol, data["examples"], revision))
+    (output / "llms.txt").write_text("\n".join(index) + "\n")
+    (output / "api/reference.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")

@@ -1,0 +1,384 @@
+{
+  "BertQualiaAnalyzer": {
+    "use": "Choose this adapter for a local WordPiece classifier with a BERT manifest. The model and vocabulary come from your app.",
+    "examples": [
+      "BundledBert"
+    ],
+    "members": {
+      "capabilities": "Inspect the actual supported tags, outputs and context support before passing a sentence pair.",
+      "identity": "Use the loaded identity to distinguish fixture and production observations.",
+      "diagnosticIdentity": "Correlate model activity with a session trace using the fingerprinted identity.",
+      "init(source:configuration:)": "Await loading once after selecting the local source. Reuse the analyzer across requests to avoid repeated compilation.",
+      "analyze(_:)": "Supply a supported explicit language. Include earlier fragments only when the loaded contract accepts pairs."
+    }
+  },
+  "BundledQualiaModelSource": {
+    "use": "Load a model folder copied into an app or test bundle. Keep the relative directory structure intact when packaging resources.",
+    "examples": [
+      "BundledBert"
+    ],
+    "members": {
+      "init(bundle:subdirectory:manifestName:)": "Use a resource-relative subdirectory and the real manifest filename. A bundle without a resource root throws `missingAsset`.",
+      "resolve()": "Resolve the local directory and source kind. The analyzer reads and checks the files during initialization."
+    }
+  },
+  "CoreMLAnalyzerConfiguration": {
+    "use": "Decide which processors Core ML may use and how to observe runtime work before loading the analyzer.",
+    "examples": [
+      "ModelTrace"
+    ],
+    "members": {
+      "computeUnits": "Compare latency for the same fixture under different permitted compute units.",
+      "diagnosticsSink": "Use this destination to send model stages to the same trace as a session.",
+      "diagnostics": "Inspect Core ML timing and token counts on a worker-safe callback. Hop to the main actor for UI updates.",
+      "init(computeUnits:diagnostics:diagnosticsSink:)": "Start with CPU only and opt into diagnostics explicitly when investigating loading or truncation."
+    }
+  },
+  "CoreMLAnalyzerConfiguration.ComputeUnits": {
+    "use": "Set a compute budget for a model and profile it on the target device. The setting describes permitted resources.",
+    "examples": [
+      "ModelTrace"
+    ],
+    "members": {
+      "cpuOnly": "Start here for a repeatable CPU baseline. This is the default.",
+      "cpuAndGPU": "Allow GPU acceleration alongside CPU execution when comparing latency.",
+      "all": "Let Core ML choose among available compute resources. Measure the effect for the actual model."
+    }
+  },
+  "CoreMLQualiaAnalyzer": {
+    "use": "Choose the generic local classifier for a compatible single-text manifest. Load once and submit prepared inputs. Use the BERT adapter for WordPiece models.",
+    "examples": [
+      "GoldenPrediction"
+    ],
+    "members": {
+      "diagnosticIdentity": "Match runtime events to this adapter without exposing model metadata in a trace.",
+      "capabilities": "Check the languages and semantic signals exported by this particular manifest.",
+      "identity": "Read the provider responsible for the observation when multiple models are installed.",
+      "modelVersion": "Track changes to model weights separately from the adapter’s public identity.",
+      "contractVersion": "Compare this revision when the same model produces different semantic mappings.",
+      "init(source:configuration:)": "Await resolution, validation and loading before enabling prediction. Catch typed asset and contract errors here.",
+      "analyze(_:)": "Provide a declared language and empty history. Look up semantic signal keys on the returned observation. Generic output confidence is nil."
+    }
+  },
+  "CoreMLRuntimeError": {
+    "use": "Catch this error directly around model loading or inference when your app can repair local assets. At a session boundary the runtime may expose a broader category.",
+    "examples": [
+      "ModelRecovery",
+      "GoldenPrediction"
+    ],
+    "members": {
+      "invalidManifest": "Check JSON structure, required keys, identifiers and digest spelling. Start with a known working manifest from the matching adapter.",
+      "unsupportedSchemaVersion(_:)": "Read the associated schema number. The generic decoder accepts version 1. Export a compatible contract before retrying.",
+      "unresolvedEvidence": "Inspect the gate and each required evidence record. Verified metadata needs both a value and a nonblank evidence reference.",
+      "unsupportedExecutionContract": "Check execution version, tensor roles, classification, transform and padding as one contract.",
+      "unsupportedTokenizer": "Match the tokenizer used in training. Choose the BERT adapter for WordPiece input.",
+      "unsupportedTemplate": "Compare the input template to the chosen adapter. The generic path expects `[CLS] text [SEP]`.",
+      "invalidSemanticMapping": "Give each raw class one distinct semantic signal and verified meaning. A raw class name cannot serve as its signal.",
+      "invalidAssetPath": "Resolve paths under the model directory. Remove absolute paths, empty components, parent traversal and symlinks.",
+      "missingAsset": "A required file is absent, unreadable or not a regular file. In `exclusive-logits-v2`, check `manifest.json`, `model.mlmodel` and `vocab.txt` in the copied directory. Restore the missing resource and load again.",
+      "checksumMismatch": "A file was readable but its bytes or compiled file inventory differed from the manifest. Restore the matching release of the assets and manifest together.",
+      "compilationFailed": "Core ML could not compile the source. Check the exported model against the target platform and try a known working fixture.",
+      "modelLoadFailed": "The runtime could not open or retain the model. Check the artifact, compute configuration and available local storage.",
+      "incompatibleModel": "Compare the loaded feature names, optionality, shapes, types and class labels with the manifest.",
+      "invalidVocabulary": "Check UTF-8 encoding, duplicate or empty entries, line count and exact special-token IDs.",
+      "inputPreparationFailed": "Inspect the feature builder’s role mapping and tensor dimensions before sending another prediction.",
+      "predictionFailed": "The model rejected a prediction. Compare a known input fixture with the failing tensor configuration.",
+      "missingOutput": "Verify the score dictionary and winning class features exist under the declared names and types.",
+      "unexpectedLabels": "Match the full returned key set and predicted winner to the declared labels.",
+      "invalidNumericOutput": "Reject nonfinite values, out-of-range probabilities and exclusive distributions whose sum differs from one by more than 0.00001.",
+      "qualiaError": "Map adapter errors to shared categories for a host UI. Missing assets become model unavailability while digest failures become manifest errors."
+    },
+    "memberExamples": {
+      "missingOutput": "GoldenPrediction"
+    }
+  },
+  "CoreMLRuntimeEvent": {
+    "use": "Use the runtime callback to profile the model separately from scene updates and haptic dispatch.",
+    "examples": [
+      "ModelTrace"
+    ],
+    "members": {
+      "stage": "Group timings by stage so compilation does not inflate per-passage prediction time.",
+      "modelIdentifier": "Compare this fingerprint with the expected model name’s fingerprint.",
+      "modelVersion": "Separate traces from different revisions of the same model.",
+      "contractVersion": "Check whether score mapping or tokenizer contracts changed between runs.",
+      "sourceKind": "Distinguish a bundled fixture from a separately installed directory.",
+      "computeUnits": "Record the allowed processor setting alongside latency samples.",
+      "durationSeconds": "Multiply by 1,000 for milliseconds and compare like stages.",
+      "tokenCount": "The generic tokenizer counts special tokens and excludes right padding. Setup events can omit this value.",
+      "truncatedTokenCount": "Track dropped content tokens to decide whether to shorten passages. Nil means the count was unavailable."
+    }
+  },
+  "CoreMLRuntimeEvent.Stage": {
+    "use": "Use the stage to separate startup, input preparation, prediction and score conversion in Core ML traces.",
+    "examples": [
+      "ModelTrace"
+    ],
+    "members": {
+      "compiled": "Measure compilation on the source-model path. A precompiled asset can skip it.",
+      "loaded": "Track one-time loading work before the first input.",
+      "tokenized": "Inspect retained and dropped token counts for the passage.",
+      "prepared": "Look here for time spent creating model features after tokenization.",
+      "predictionStarted": "Identify an attempted prediction even if it never produced a result.",
+      "predicted": "Use the completed prediction duration when comparing compute settings.",
+      "transformed": "Check score conversion after prediction when output processing dominates."
+    }
+  },
+  "FileQualiaModelSource": {
+    "use": "Load a fixture or a model already installed in a local directory outside the app bundle.",
+    "examples": [
+      "GoldenPrediction",
+      "ModelRecovery"
+    ],
+    "members": {
+      "init(directory:manifestName:)": "Point to the directory containing the manifest. Pass a different manifest name only if the file was renamed.",
+      "resolve()": "Returns the location after checking cancellation. A successful resolve alone says nothing about whether assets are readable."
+    },
+    "memberExamples": {
+      "resolve()": "ModelRecovery"
+    }
+  },
+  "QualiaModelManifest": {
+    "use": "Inspect a generic model contract before selecting an analyzer. Decoding validates the schema and structure. Analyzer initialization also verifies execution, evidence and assets.",
+    "examples": [
+      "ManifestOverview"
+    ],
+    "members": {
+      "schemaVersion": "Reject unsupported formats before interpreting fields. The generic decoder accepts 1.",
+      "contractVersion": "Track revisions of label mapping, tokenizer behavior or execution settings independently of weights.",
+      "model": "Inspect identity, supported languages and provenance before choosing the model.",
+      "tokenizer": "Match training preprocessing, sequence length and vocabulary to the installed files.",
+      "inputs": "Compare feature names and tensor requirements with the exported model description.",
+      "outputs": "Find the scores feature and map its raw labels to semantic signals.",
+      "provenance": "Check source, dataset, domain, class balance and training configuration evidence.",
+      "runtimeRefactorGate": "Check the four resolution conditions as well as the actual underlying evidence.",
+      "runtime": "A decoded document may omit execution settings. Generic inference requires a version 1 runtime block.",
+      "decode(_:)": "Read manifest bytes and decode before presenting metadata. Handle invalid JSON separately from an unsupported version."
+    }
+  },
+  "QualiaModelManifest.Asset": {
+    "use": "Check whether the runtime expects a source file or a compiled directory before copying resources.",
+    "examples": [
+      "ManifestOverview"
+    ],
+    "members": {
+      "path": "Resolve this relative to the manifest directory, retaining every folder component.",
+      "format": "Use `mlmodel` for a source file or `mlmodelc` for a compiled directory in the generic adapter.",
+      "sha256": "A single source file needs its exact lowercase SHA-256 digest. Leave this field absent for compiled directories.",
+      "files": "For compiled models, match every relative filename and digest. Extra files can also fail verification."
+    }
+  },
+  "QualiaModelManifest.CompiledOrigin": {
+    "use": "Use for a generic precompiled model when the original source must be checked alongside the compiled inventory.",
+    "examples": [
+      "ManifestOverview"
+    ],
+    "members": {
+      "source": "Include the referenced original model file in the release as well as the compiled directory.",
+      "compiler": "Record the actual compiler or toolchain used for the build.",
+      "evidence": "Supply a nonblank reference documenting the relationship between source and compiled output."
+    }
+  },
+  "QualiaModelManifest.Evidence": {
+    "use": "Review training and model claims before allowing inference. A declared status alone is insufficient.",
+    "examples": [
+      "AuditEvidence"
+    ],
+    "members": {
+      "status": "Required records must carry the exact status `verified`.",
+      "value": "Read the typed value only when present and supported by its evidence.",
+      "evidence": "Require a nonblank reference so reviewers can trace the claim."
+    }
+  },
+  "QualiaModelManifest.Execution": {
+    "use": "Read this block when a generic model decodes successfully but fails before its first prediction.",
+    "examples": [
+      "ManifestOverview",
+      "InputRoles"
+    ],
+    "members": {
+      "version": "Use the execution version supported by this runtime, currently 1.",
+      "model": "Locate the source file or compiled directory and its integrity information.",
+      "compiledFrom": "Include the original source, compiler and evidence for a compiled model. Omit for a source model.",
+      "inputRoles": "Map feature names to unique roles. Include `tokenIDs` and optionally `attentionMask` and `tokenTypeIDs`.",
+      "classLabelFeature": "Supply the string output’s feature name, distinct from the scores dictionary name.",
+      "classification": "Use exclusive for a single distribution or independent for unrelated label probabilities.",
+      "transform": "Pair exclusive logits with softmax, independent logits with sigmoid and existing probabilities with none.",
+      "confidence": "The generic adapter expects `unavailable`. Confidence-gated policies need an explicit decision about missing confidence.",
+      "truncation": "Use `right-preserve-sep` to discard excess content while retaining the closing separator.",
+      "padding": "Use `right` to append padding after the separator."
+    },
+    "memberExamples": {
+      "inputRoles": "InputRoles"
+    }
+  },
+  "QualiaModelManifest.Gate": {
+    "use": "Inspect the manifest’s readiness checks before distributing a generic classifier.",
+    "examples": [
+      "AuditEvidence"
+    ],
+    "members": {
+      "status": "Execution requires an open gate. The runtime also validates each piece of evidence.",
+      "conditions": "Resolve exactly `labelSemantics`, `outputKind`, `provenance` and `tokenizerTrainingParity`."
+    }
+  },
+  "QualiaModelManifest.JSONValue": {
+    "use": "Inspect heterogeneous provenance metadata without forcing a string representation or losing nested structure.",
+    "examples": [
+      "EvidenceKind",
+      "AuditEvidence"
+    ],
+    "members": {
+      "string(_:)": "Display a textual source or dataset identifier.",
+      "number(_:)": "Keep numeric metadata numeric when computing a dataset summary.",
+      "bool(_:)": "Handle flags such as a documented training option directly.",
+      "array(_:)": "Walk entries in order when evidence describes a list of sources.",
+      "object(_:)": "Look up a named field such as the architecture family in structured metadata.",
+      "null": "Preserve an explicit JSON null separately from an absent key.",
+      "init(from:)": "Use a JSON decoder to inspect a standalone metadata value of unknown shape.",
+      "encode(to:)": "Re-encode the value to preserve its JSON type when exporting a review."
+    },
+    "memberExamples": {
+      "null": "AuditEvidence"
+    }
+  },
+  "QualiaModelManifest.Label": {
+    "use": "Check how a raw classifier label reaches the semantic key consumed by a policy.",
+    "examples": [
+      "ClassMapping"
+    ],
+    "members": {
+      "name": "Match the exact key emitted by the model’s score dictionary.",
+      "productSignal": "Look up this stable key in `observation.signals`. Each generic label needs a distinct mapping.",
+      "semanticMeaning": "Review the verified interpretation before assigning an emotion or cue to a label."
+    }
+  },
+  "QualiaModelManifest.Meaning": {
+    "use": "Inspect the intended meaning of a class before mapping it into an app-specific reaction.",
+    "examples": [
+      "ClassMapping"
+    ],
+    "members": {
+      "canonicalMeaning": "Require a nonblank definition backed by evidence. An index such as `LABEL_0` alone cannot establish emotional meaning."
+    }
+  },
+  "QualiaModelManifest.Model": {
+    "use": "Review identity, supported languages and training evidence when installing a new model release.",
+    "examples": [
+      "ManifestOverview",
+      "AuditEvidence"
+    ],
+    "members": {
+      "identifier": "Use a stable nonblank model identifier to join related releases.",
+      "version": "Change this when the underlying model release changes.",
+      "languages": "Supply a nonempty list of distinct tags. Validate incoming language against that list.",
+      "task": "The verified task must agree with the runtime classification rule.",
+      "architectureFamily": "Check the recorded architecture against your intended adapter.",
+      "license": "Inspect verified license metadata as part of your distribution review.",
+      "componentSha256": "For a generic source model, match the source filename and digest to the asset definition."
+    },
+    "memberExamples": {
+      "task": "AuditEvidence",
+      "architectureFamily": "AuditEvidence",
+      "license": "AuditEvidence"
+    }
+  },
+  "QualiaModelManifest.Output": {
+    "use": "Confirm the classifier produces the features and label vocabulary required by the adapter.",
+    "examples": [
+      "ClassMapping"
+    ],
+    "members": {
+      "classLabel": "The generic winner must have type `String`. Its feature name comes from the execution block.",
+      "scores": "Use this exact model feature name to find the returned score dictionary.",
+      "scoresType": "The generic contract expects `Dictionary<String,Double>` with string class keys.",
+      "kind": "Check verified logits versus probabilities before choosing a transform.",
+      "labels": "Compare the full set against model class labels and inspect each semantic mapping."
+    }
+  },
+  "QualiaModelManifest.SpecialToken": {
+    "use": "Verify that reserved vocabulary entries match the tokenizer’s expected positions.",
+    "examples": [
+      "TokenBudget"
+    ],
+    "members": {
+      "token": "Compare exact UTF-8 spelling with the vocabulary entry at the configured index.",
+      "id": "Use a zero-based vocabulary position. The four generic special-token IDs must be distinct."
+    }
+  },
+  "QualiaModelManifest.Template": {
+    "use": "Check how training arranged input tokens before choosing between single-text and paired analysis.",
+    "examples": [
+      "TokenBudget"
+    ],
+    "members": {
+      "mode": "Generic inference requires `singleText`. A BERT pair contract uses its own adapter.",
+      "template": "The generic sequence is exactly `[CLS] text [SEP]`. Reserve two positions for the markers."
+    }
+  },
+  "QualiaModelManifest.Tensor": {
+    "use": "Inspect input constraints when the runtime rejects a model with matching feature names.",
+    "examples": [
+      "InputRoles"
+    ],
+    "members": {
+      "dataType": "Match the feature’s element type exactly. Generic inputs accept Int32, Float32 and Double.",
+      "shape": "Use a fixed length vector or one-row matrix sized to the tokenizer’s maximum sequence length.",
+      "required": "Compare with the model’s optionality. A required manifest tensor cannot be optional in the model."
+    }
+  },
+  "QualiaModelManifest.Tokenizer": {
+    "use": "Verify preprocessing parity with training when wrong tokens or excessive truncation affect predictions.",
+    "examples": [
+      "TokenBudget",
+      "InputRoles"
+    ],
+    "members": {
+      "type": "The generic adapter supports `qualia-ascii-whitespace-v1`. Use the dedicated adapter for WordPiece.",
+      "vocabulary": "Locate the UTF-8 vocabulary relative to the manifest and preserve its line order.",
+      "vocabularySha256": "Match the exact vocabulary bytes, including newline conventions.",
+      "vocabularyLineCount": "Count vocabulary entries without a trailing empty line. The generic range is 4 through 1,000,000.",
+      "lowercase": "When enabled, the generic adapter folds ASCII uppercase letters before lookup.",
+      "unicodeNormalization": "The generic tokenizer requires `none` and preserves other Unicode scalars.",
+      "maxSequenceLength": "Budget 3…4096 total positions including the two special markers for generic input.",
+      "specialTokens": "Verify pad, unk, cls and sep entries against the vocabulary before shipping.",
+      "trainingIdentity": "Check the verified training tokenizer name against the declared type.",
+      "trainingVersion": "Use the verified training version supported by that tokenizer. The generic version is `1`.",
+      "contextPairSupport": "Check verified template and mode. The generic adapter accepts only single text."
+    },
+    "memberExamples": {
+      "maxSequenceLength": "InputRoles"
+    }
+  },
+  "QualiaModelSource": {
+    "use": "Implement a source to select a locally installed model release without coupling the analyzer to your app’s directory layout.",
+    "examples": [
+      "SelectModel"
+    ],
+    "members": {
+      "resolve()": "Return a local directory and manifest name, check cancellation and leave contract verification to the analyzer."
+    }
+  },
+  "QualiaResolvedModel": {
+    "use": "Pass a selected location from a model source to an adapter. Resolution alone performs no model loading.",
+    "examples": [
+      "SelectModel"
+    ],
+    "members": {
+      "directory": "Use a local directory as the base for relative model, vocabulary and manifest paths.",
+      "manifestName": "Use the actual filename inside the selected directory. The default is `manifest.json`.",
+      "sourceKind": "Use the origin to separate installed and bundled models in diagnostics.",
+      "init(directory:manifestName:sourceKind:)": "Return the resolved directory with its origin from a custom source. The analyzer reads assets later."
+    }
+  },
+  "QualiaResolvedModel.SourceKind": {
+    "use": "Group loading traces by the origin of the selected model assets.",
+    "examples": [
+      "SelectModel"
+    ],
+    "members": {
+      "file": "Use for a local fixture or app-managed installation directory.",
+      "bundle": "Use for a model distributed inside a resource bundle."
+    }
+  }
+}

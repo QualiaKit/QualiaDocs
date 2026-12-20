@@ -1,0 +1,32 @@
+{
+  "BertModelWrapper": {
+    "use": "Use for an existing five-label classifier with the legacy input names and `classLabel_probs` output. Keep preprocessing aligned with the trained model.",
+    "examples": [
+      "LegacyTokens"
+    ],
+    "members": {
+      "init(modelURL:)": "Pass a local compiled directory or a source model to compile and load. Reuse the instance.",
+      "predictSentiment(inputIds:attentionMask:)": "Supply equally sized IDs and mask arrays matching the model shape. The wrapper subtracts negative from positive probability after softmax."
+    }
+  },
+  "BertProvider": {
+    "use": "Inject into a legacy client that needs Russian BERT inference and an Apple fallback for other languages.",
+    "examples": [
+      "LegacyProvider"
+    ],
+    "members": {
+      "init(vocabURL:modelURL:)": "Load a matching vocabulary and model once before accepting analysis requests.",
+      "analyzeSentiment(_:language:)": "Russian text uses the BERT wrapper. Other language selections go to the legacy Apple provider."
+    }
+  },
+  "BertTokenizer": {
+    "use": "Inspect tokenization when a legacy model disagrees with a reference prediction.",
+    "examples": [
+      "LegacyTokens"
+    ],
+    "members": {
+      "init(vocabURL:maxSequenceLength:)": "Use the training vocabulary and sequence length. Match the fixed input shape of your classifier.",
+      "tokenize(text:)": "Pass the returned IDs and mask together to the wrapper. Check their lengths before comparing predictions."
+    }
+  }
+}

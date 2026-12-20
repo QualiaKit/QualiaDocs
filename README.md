@@ -23,6 +23,26 @@ Open [the local site](http://127.0.0.1:4371/). Use **⌘ K** or **Ctrl K** to se
 - For an offline copy, run `python3 tools/build.py --preview`. It includes a Swift package ZIP and local copies of the sample source pages. Each build replaces `dist/`.
 - [GitHub Actions](https://github.com/QualiaKit/QualiaDocs/actions/workflows/pages.yml) builds and checks pull requests. A successful build on `main` publishes only `dist/` to GitHub Pages.
 
+## Read the API from a tool
+
+The [agent index](https://qualiakit.github.io/QualiaDocs/llms.txt) links to a Markdown document for each type. Append `index.md` to a type URL to read its guidance, examples, member explanations, declarations and source links without navigation markup.
+
+The [JSON export](https://qualiakit.github.io/QualiaDocs/api/reference.json) identifies the package commit in `revision`. Look up `symbols` by module-qualified type name, then `members` by Swift name, including argument labels for overloads. A member’s `example` selects a complete Swift file from the shared `examples` map. Related members can point to the same workflow.
+
+For example, query the locally built reference for a model loading error.
+
+```sh
+python3 - <<'PYTHON'
+import json
+from pathlib import Path
+
+api = json.loads(Path("dist/api/reference.json").read_text())
+error = api["symbols"]["QualiaCoreML.CoreMLRuntimeError"]["members"]["missingAsset"]
+example = api["examples"][error["example"]]
+print(error["usage"], example["outcome"], example["swift"], sep="\n\n")
+PYTHON
+```
+
 ## Update the Swift reference
 
 The [QualiaKit](QualiaKit) submodule pins the library and sample apps to one published commit. The generator uses that commit for package installation, downloads, source links and snippets from the consumer tests. A regular documentation build needs no Xcode installation.
@@ -32,11 +52,18 @@ To document another revision, fetch the published commit in the submodule and ch
 ```sh
 python3 tools/api.py
 python3 tools/api.py --check
+python3 tools/check_examples.py
 python3 tools/build.py
 python3 tools/check.py
 ```
 
 Review [data/api.json](data/api.json) and update [data/descriptions.json](data/descriptions.json) for types without Swift documentation. Commit the new submodule pointer and reference data together. The current snapshot uses Xcode 27.3. Compiler versions can format signatures differently.
+
+Write the decision a developer needs to make in [data/guidance](data/guidance). Each type needs a `use` paragraph, one or more example IDs and guidance for every member. The first example is the default shortcut. Use `memberExamples` to point particular members to a more relevant example on the page.
+
+Keep complete, copyable Swift files in [snippets](snippets) and their titles, expected outcomes and optional fixture directories in [data/examples.json](data/examples.json). The site build rejects missing coverage and stale names. The site checker compares HTML, Markdown and JSON with the package inventory, guidance and example files.
+
+Run `python3 tools/check_examples.py` with Xcode to type-check the iOS snippets and run the [macOS checks](tools/Smoke.swift). These exercise deterministic scenarios with recording renderers and a temporary copy of a Core ML test fixture. The Linux Pages workflow checks the generated site. Test the physical feel on a compatible iPhone.
 
 ## Credits
 
