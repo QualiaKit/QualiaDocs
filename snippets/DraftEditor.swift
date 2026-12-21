@@ -1,3 +1,4 @@
+// snippet.hide
 import QualiaKit
 import SwiftUI
 
@@ -8,24 +9,23 @@ struct DraftEditor: View {
     @State private var status = ""
 
     var body: some View {
-        VStack {
-            TextEditor(text: $draft)
-                .qualiaLiveReaction(text: $draft, configuration: .default,
-                                    session: session, onResult: receive)
-            Text(status)
-        }
+// snippet.show
+        TextEditor(text: $draft)
+            .qualiaLiveReaction(
+                text: $draft,
+                configuration: .default,
+                session: session,
+                onResult: receive
+            )
+// snippet.hide
     }
 
     private var receive: QualiaReactionResultHandler {
         { result in
-            switch result {
-            case .success(let response):
+            if case .success(let response) = result {
                 status = response.observation.dimensions.valence?.value.formatted() ?? ""
-            case .failure(let error) where error is CancellationError:
-                break
-            case .failure:
-                status = "Could not score this draft."
             }
         }
     }
 }
+// snippet.show

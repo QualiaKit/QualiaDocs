@@ -8,7 +8,7 @@ struct ReferenceSmokeTests {
     @MainActor
     static func main() async throws {
         checkReaderCues()
-        let session = try await previewSession()
+        let session = try await previewSession(renderer: RecordingHapticRenderer())
         let muted = try await muteReader(session)
         precondition(muted.lifecycle == .active)
         try await session.suspend()
@@ -26,8 +26,7 @@ struct ReferenceSmokeTests {
         precondition(late.dimensions.valence?.value == 0.8)
         let failure = try failedAttempt()
         precondition(failure?.result == .failure(.playerStartFailed))
-        let suppressed = try await resetWhileInactive()
-        precondition(suppressed)
+        try await resetWhileInactive()
         let strong = try await recordedTaps()
         let mild = try await recordedTaps(valence: 0.55)
         precondition(strong == 1 && mild == 0)
@@ -37,10 +36,24 @@ struct ReferenceSmokeTests {
         let owner = try HapticOwnerID(rawValue: "reader")
         let renderer = RecordingHapticRenderer()
         try renderer.prepare()
-        try updateBeat(on: renderer, owner: owner, remaining: .seconds(3))
-        try updateBeat(on: renderer, owner: owner, bpm: 80, remaining: .seconds(2))
-        try updateBeat(on: renderer, owner: owner, remaining: .zero)
-        precondition(renderer.commands.count == 3 && renderer.activeEffects.isEmpty)
+        try playConfirmation(renderer: renderer)
+        try playHeartbeat(renderer: renderer)
+        let id = try HapticEffectID(rawValue: "heartbeat", scope: .owned(owner))
+        guard renderer.commands.count == 4,
+              case .play(_, .accent) = renderer.commands[0],
+              case let .start(first, calm, .ambient) = renderer.commands[1],
+              case let .replace(second, tense, .ambient) = renderer.commands[2],
+              renderer.commands[3] == .stop(id: id) else {
+            preconditionFailure("Expected a tap followed by start, replace and stop")
+        }
+        precondition(first == id && second == id && renderer.activeEffects.isEmpty)
+        precondition(calm.duration > tense.duration)
+        let beat = try heartbeatCycle()
+        precondition(beat.duration == .milliseconds(800) && beat.events[1].startTime == .milliseconds(200))
+        try readerLoop(renderer: renderer, beat: beat)
+        precondition(renderer.activeEffects.isEmpty)
+        let fade = try fadeOut()
+        try playFade(renderer: renderer, fade: fade)
         let sink = try RecordingQualiaDiagnosticsSink()
         do {
             _ = try checkConfidence(sink: sink)
@@ -61,6 +74,7 @@ struct ReferenceSmokeTests {
         let manifest = try QualiaModelManifest.decode(data)
         let inventory = try requiredFiles(in: data)
         precondition(inventory == ["model.mlmodel", "vocab.txt"])
+        precondition(passesReleaseGate(in: manifest))
         precondition(missingEvidence(in: manifest).isEmpty)
         let mapping = try signalInfo(for: "LABEL_0", in: manifest)
         precondition(mapping.key.rawValue == "com.qualiakit.fixture.component0")

@@ -1,10 +1,15 @@
+// snippet.hide
 import Qualia
 
 func lanternTone() async -> (SenseEmotion, Double) {
-    let provider: any SentimentProvider = NLTaggerProvider()
+// snippet.show
+    let provider = NLTaggerProvider()
     let options = QualiaConfiguration(
         autoPlayHaptics: false, intenseKeywords: [], mysteriousKeywords: ["lantern"]
     )
     let client = QualiaClient(provider: provider, config: options)
-    return await client.analyze("The lantern went out")
+    let result = await client.analyze("The lantern went out")
+// snippet.hide
+    return result
 }
+// snippet.show

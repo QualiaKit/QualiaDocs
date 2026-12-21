@@ -1,8 +1,17 @@
+// snippet.hide
 import QualiaKit
 
 func tapsOnly(enabled: Bool) throws -> QualiaHapticConfiguration {
+// snippet.show
     let preferences = try QualiaHapticPreferences(
-        enabled: enabled, continuousEffectsEnabled: false, intensityScale: 0.5
+        enabled: enabled,
+        continuousEffectsEnabled: false,
+        intensityScale: 0.5
     )
-    return QualiaHapticConfiguration(preferences: preferences, arbitration: .independentOwners)
+    let haptics = QualiaHapticConfiguration(
+        preferences: preferences, arbitration: .independentOwners
+    )
+// snippet.hide
+    return haptics
 }
+// snippet.show

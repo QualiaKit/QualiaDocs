@@ -1,11 +1,14 @@
+// snippet.hide
 import QualiaKit
 
 func localDiagnostics(enabled: Bool) -> QualiaDiagnosticsConfiguration {
-    let sink: any QualiaDiagnosticsSink
-    if enabled {
-        sink = OSLogQualiaDiagnosticsSink()
-    } else {
-        sink = NoOpQualiaDiagnosticsSink()
-    }
-    return QualiaDiagnosticsConfiguration(sink: sink)
+// snippet.show
+    let diagnostics = QualiaDiagnosticsConfiguration(
+        sink: enabled
+            ? OSLogQualiaDiagnosticsSink()
+            : NoOpQualiaDiagnosticsSink()
+    )
+// snippet.hide
+    return diagnostics
 }
+// snippet.show

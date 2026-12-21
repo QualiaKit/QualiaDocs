@@ -1,26 +1,34 @@
+// snippet.hide
 import QualiaKit
 
 @MainActor
-func updateBeat(
-    on renderer: any HapticRendering,
-    owner: HapticOwnerID,
-    bpm: Double = 75,
-    remaining: Duration
-) throws {
-    let id = try HapticEffectID(rawValue: "beat", scope: .owned(owner))
-    guard remaining > .zero else {
-        try renderer.execute(.stop(id: id), ownedBy: owner)
-        return
-    }
-    let settings = try HeartbeatParameters(
-        beatsPerMinute: bpm, intensity: HapticValue(0.4), sharpness: HapticValue(0.2)
+func playHeartbeat(renderer: any HapticRendering) throws {
+    let owner = try HapticOwnerID(rawValue: "reader")
+    let factory = HeartbeatPatternFactory()
+    let calm = try factory.makePattern(
+        parameters: HeartbeatParameters(
+            beatsPerMinute: 65,
+            intensity: HapticValue(0.35),
+            sharpness: HapticValue(0.2)
+        ),
+        maximumDuration: .seconds(12)
     )
-    let beat = try HeartbeatPatternFactory().makePattern(
-        parameters: settings, maximumDuration: remaining
+    let tense = try factory.makePattern(
+        parameters: HeartbeatParameters(
+            beatsPerMinute: 110,
+            intensity: HapticValue(0.6),
+            sharpness: HapticValue(0.3)
+        ),
+        maximumDuration: .seconds(8)
     )
-    let active: HapticActiveEffect? = renderer.activeEffects[id]
-    let command: HapticCommand = active == nil
-        ? .start(id: id, pattern: beat, channel: .ambient)
-        : .replace(id: id, pattern: beat, channel: .ambient)
-    try renderer.execute(command, ownedBy: owner)
+// snippet.show
+    let id = try HapticEffectID(rawValue: "heartbeat", scope: .owned(owner))
+
+    try renderer.execute(.start(id: id, pattern: calm, channel: .ambient), ownedBy: owner)
+
+    try renderer.execute(.replace(id: id, pattern: tense, channel: .ambient), ownedBy: owner)
+
+    try renderer.execute(.stop(id: id), ownedBy: owner)
+// snippet.hide
 }
+// snippet.show

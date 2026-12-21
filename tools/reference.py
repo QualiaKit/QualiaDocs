@@ -1,8 +1,10 @@
 """Combine the public Swift inventory and editorial guidance for every output format."""
 
 import json
+import re
 from collections import Counter
 from pathlib import Path
+from textwrap import dedent
 
 from project import SITE
 
@@ -23,12 +25,42 @@ def require_keys(entries, expected, label):
         raise SystemExit(f"{label} mismatch. Missing {sorted(missing)}, stale {sorted(stale)}")
 
 
+def visible_swift(path):
+    lines = []
+    hidden = False
+    marked = False
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        marker = line.strip()
+        if marker in {"// snippet.hide", "// snippet.show"}:
+            hide = marker == "// snippet.hide"
+            if hidden == hide:
+                raise SystemExit(f"{path}:{number}: unexpected {marker}")
+            marked = True
+            hidden = hide
+        elif marker.startswith("// snippet."):
+            raise SystemExit(f"{path}:{number}: unknown visibility marker")
+        elif not hidden:
+            lines.append(line)
+
+    if hidden or not marked:
+        raise SystemExit(f"{path}: expected paired // snippet.hide and // snippet.show markers")
+    swift = dedent("\n".join(lines)).strip()
+    if not swift or len(swift.splitlines()) > 22:
+        raise SystemExit(f"{path}: expected 1–22 visible Swift lines")
+    if re.search(r"^(?:import |@MainActor\b|func )", swift, re.MULTILINE):
+        raise SystemExit(f"{path}: hide imports, actor annotations and wrapper functions")
+    if sum(line.lstrip().startswith("//") for line in swift.splitlines()) > 3:
+        raise SystemExit(f"{path}: keep at most three comments in the example")
+    return swift
+
+
 def examples(revision):
     catalog = read_json(DATA / "examples.json")
     folder = SITE / "snippets"
     require_keys(catalog, [p.stem for p in folder.glob("*.swift")], "Swift example files")
     for name, item in catalog.items():
-        item["swift"] = (folder / f"{name}.swift").read_text().strip()
+        item["swift"] = visible_swift(folder / f"{name}.swift")
+        item["source"] = f"https://github.com/QualiaKit/QualiaDocs/blob/main/snippets/{name}.swift"
         if not all(item[field].strip() for field in ("title", "outcome", "swift")):
             raise SystemExit(f"Incomplete example {name}")
         if "fixture" in item:

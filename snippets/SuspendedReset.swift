@@ -1,11 +1,17 @@
+// snippet.hide
 import QualiaTesting
 
 @MainActor
-func resetWhileInactive() async throws -> Bool {
+func resetWhileInactive() async throws {
     let renderer = RecordingHapticRenderer()
     try renderer.prepare()
+// snippet.show
     await renderer.suspend()
     renderer.simulateEngineReset()
-    let expected = HapticRecordingLifecycleEvent.engineReset(.suppressedWhileSuspended)
-    return renderer.lifecycleHistory.last == expected && renderer.isSuspended
+
+    let event = renderer.lifecycleHistory.last
+    assert(event == .engineReset(.suppressedWhileSuspended))
+    assert(renderer.isSuspended)
+// snippet.hide
 }
+// snippet.show

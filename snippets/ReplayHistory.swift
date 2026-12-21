@@ -1,6 +1,8 @@
+// snippet.hide
 import QualiaKit
 
 func lastLine() throws -> QualiaInput {
+// snippet.show
     let history = try [
         QualiaContextFragment(id: QualiaInputID(rawValue: "a"), text: "It was late."),
         QualiaContextFragment(id: QualiaInputID(rawValue: "b"), text: "Who’s there?")
@@ -9,6 +11,9 @@ func lastLine() throws -> QualiaInput {
         id: QualiaInputID(rawValue: "c"), text: "A key turned.", context: history
     )
     let bounds = try QualiaContextConfiguration(maximumFragments: 1, maximumCharacters: 48)
-    let window: any QualiaContextWindowing = QualiaContextWindow(configuration: bounds)
-    return try window.window(page)
+    let window = QualiaContextWindow(configuration: bounds)
+    let trimmed = try window.window(page)
+// snippet.hide
+    return trimmed
 }
+// snippet.show

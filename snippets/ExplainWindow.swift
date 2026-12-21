@@ -1,6 +1,8 @@
+// snippet.hide
 import QualiaKit
 
 func historyHint(for event: QualiaPreparationDiagnostic) -> String? {
+// snippet.show
     switch event {
     case let .context(before, after, .trimmed):
         let removed = before.fragments - after.fragments
@@ -14,4 +16,6 @@ func historyHint(for event: QualiaPreparationDiagnostic) -> String? {
     default:
         return nil
     }
+// snippet.hide
 }
+// snippet.show

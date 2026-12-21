@@ -2,7 +2,7 @@
   "AppleLanguageDetector": {
     "use": "Use for drafts with no language tag. Ask the author to choose a language if the detector has too little text.",
     "examples": [
-      "DetectLanguage"
+      "LanguageCandidate"
     ],
     "members": {
       "init()": "Pass the detector to a resolver to apply your language allow-list and confidence threshold.",
@@ -26,7 +26,7 @@
   "CoreHapticRenderer": {
     "use": "Keep a renderer for the lifetime of a screen or shared session host. Prepare it before the first direct command and suspend it when playback must stop.",
     "examples": [
-      "PlayAccent"
+      "RendererLifecycle"
     ],
     "members": {
       "capabilities": "Check support before offering a haptic preview. Provide a visual cue when unavailable.",
@@ -59,7 +59,7 @@
   "HapticActiveEffect": {
     "use": "Inspect a running loop when deciding whether to stop it or update its pattern.",
     "examples": [
-      "ReaderBeat"
+      "OwnedLoop"
     ],
     "members": {
       "id": "Use the same scoped key for `replace` and `stop`.",
@@ -71,9 +71,7 @@
   "HapticCapabilities": {
     "use": "Check the real renderer before planning an effect. Supply fixed capabilities when testing fallback behavior.",
     "examples": [
-      "CapabilityPresets",
-      "PlayAccent",
-      "FadeOut"
+      "CapabilityPresets"
     ],
     "members": {
       "supportsHaptics": "If false, show the result visually and skip physical playback.",
@@ -82,11 +80,6 @@
       "init(supportsHaptics:supportsContinuousHaptics:supportsParameterCurves:)": "Model a limited device by enabling basic taps and disabling the advanced features.",
       "unavailable": "All three flags are false. Use this preset to test the visual fallback without a device.",
       "full": "All three capability flags are true. Use this preset to test the most capable playback path. Read the actual renderer’s capabilities at runtime."
-    },
-    "memberExamples": {
-      "supportsContinuousHaptics": "FadeOut",
-      "supportsParameterCurves": "FadeOut",
-      "supportsHaptics": "PlayAccent"
     }
   },
   "HapticChannel": {
@@ -147,7 +140,7 @@
   "HapticEffectID": {
     "use": "Keep a stable key across updates to one ambient effect. Two independent readers can reuse a local name with distinct scopes.",
     "examples": [
-      "ReaderBeat"
+      "OwnedLoop"
     ],
     "members": {
       "rawValue": "Choose a stable local name such as `heartbeat` so updates find the existing loop.",
@@ -159,7 +152,7 @@
   "HapticEffectScope": {
     "use": "Decide whether one session or the whole app controls the effect.",
     "examples": [
-      "ReaderBeat"
+      "OwnedLoop"
     ],
     "members": {
       "owned(_:)": "Create with the session owner so cleanup can target that reader alone.",
@@ -169,8 +162,7 @@
   "HapticError": {
     "use": "Catch errors close to the renderer. Preserve the analysis result even when a device cannot deliver vibration.",
     "examples": [
-      "PlayAccent",
-      "FailedAttempt"
+      "UnsupportedFeature"
     ],
     "members": {
       "invalidHapticValue": "Reject nonfinite values and values outside 0…1 before constructing intensity or sharpness.",
@@ -191,10 +183,6 @@
       "engineReset": "Treat cached player state as stale and consult the renderer before resuming.",
       "injectedFailure": "A test double deliberately failed playback. Verify recovery and clear the injected failure.",
       "qualiaError": "Translate a renderer failure at an API boundary that exposes only `QualiaError`."
-    },
-    "memberExamples": {
-      "playerStartFailed": "FailedAttempt",
-      "injectedFailure": "FailedAttempt"
     }
   },
   "HapticEvent": {
@@ -219,7 +207,7 @@
   "HapticFeature": {
     "use": "Read the associated feature of `unsupportedFeature` to choose a simpler pattern.",
     "examples": [
-      "FadeOut"
+      "UnsupportedFeature"
     ],
     "members": {
       "continuousHaptics": "Replace sustained events with short taps or disable ambient effects.",
@@ -229,7 +217,7 @@
   "HapticLooping": {
     "use": "Decide whether playback ends after one pass or repeats under an effect ID.",
     "examples": [
-      "ReaderBeat"
+      "TimedLoop"
     ],
     "members": {
       "none": "Pair with `play` for a single preview tap.",
@@ -239,7 +227,7 @@
   "HapticOwnerID": {
     "use": "Allocate one owner per independent playback lifetime. Reuse it for all commands and teardown in that lifetime.",
     "examples": [
-      "ReaderBeat"
+      "OwnedLoop"
     ],
     "members": {
       "rawValue": "Keep this key stable until all of that owner’s effects have stopped.",
@@ -281,7 +269,7 @@
   "HapticRendererLifecycleState": {
     "use": "Gate preview controls on the renderer’s current state when the app can be interrupted mid-effect.",
     "examples": [
-      "PlayAccent"
+      "RendererLifecycle"
     ],
     "members": {
       "idle": "Prepare the renderer before issuing the first command.",
@@ -317,8 +305,6 @@
   "HapticValue": {
     "use": "Validate user-adjustable strength and texture at the edge of a pattern editor.",
     "examples": [
-      "PlayAccent",
-      "FadeOut",
       "DecodeScore"
     ],
     "members": {
@@ -326,16 +312,12 @@
       "init(_:)": "Convert percentages to fractions first. Passing 75 instead of 0.75 throws `invalidHapticValue`.",
       "init(from:)": "Reject out-of-range values even when a preset came from disk.",
       "encode(to:)": "Use the Codable representation to save a validated preset value."
-    },
-    "memberExamples": {
-      "init(from:)": "DecodeScore",
-      "encode(to:)": "DecodeScore"
     }
   },
   "HeartbeatParameters": {
     "use": "Tune a two-part beat for a scene before constructing the repeating pattern.",
     "examples": [
-      "ReaderBeat"
+      "HeartbeatCycle"
     ],
     "members": {
       "beatsPerMinute": "Use 55…120 BPM. At 75 BPM a period lasts 800 milliseconds.",
@@ -348,7 +330,7 @@
   "HeartbeatPatternFactory": {
     "use": "Use when you already know the tempo and want a heartbeat without running the text pipeline.",
     "examples": [
-      "ReaderBeat"
+      "HeartbeatCycle"
     ],
     "members": {
       "init()": "Reuse the factory for each tempo adjustment.",
@@ -392,8 +374,7 @@
   "HorrorNarrativePolicy": {
     "use": "Use for a reader that builds tension over passages and accents sudden events. The Apple valence analyzer cannot supply these signals.",
     "examples": [
-      "ChooseStoryPolicy",
-      "StorySession"
+      "ChooseStoryPolicy"
     ],
     "members": {
       "diagnosticIdentity": "Match session diagnostics to this policy without including story text.",
@@ -475,8 +456,7 @@
   "QualiaAnalyzerCapabilities": {
     "use": "Check analyzer compatibility at setup so unsupported drafts and policies fail before the first interaction.",
     "examples": [
-      "DraftTone",
-      "AnalyzerContract"
+      "AnalyzerProfile"
     ],
     "members": {
       "languages": "Compare the resolved language against this set, including the exact tag the analyzer accepts.",
@@ -485,19 +465,12 @@
       "acceptsContext": "Set maximum fragments to zero when false. A session configured to retain history will fail at installation.",
       "execution": "Require `.onDevice` before processing local-only material, including fallback paths.",
       "init(languages:dimensions:signals:acceptsContext:execution:)": "Declare only what the adapter can actually produce. Unexpected output keys fail contract checks."
-    },
-    "memberExamples": {
-      "signals": "AnalyzerContract",
-      "acceptsContext": "AnalyzerContract",
-      "execution": "AnalyzerContract",
-      "init(languages:dimensions:signals:acceptsContext:execution:)": "AnalyzerContract"
     }
   },
   "QualiaAnalyzerIdentity": {
     "use": "Identify the implementation behind each observation, especially when two analyzers can answer the same request.",
     "examples": [
-      "ReplayScene",
-      "AnalyzerContract"
+      "AnalyzerIdentity"
     ],
     "members": {
       "identifier": "Use a stable adapter name across model updates.",
@@ -508,8 +481,7 @@
   "QualiaAnalyzing": {
     "use": "Adopt this protocol to plug an app-specific model into the same session and policy pipeline.",
     "examples": [
-      "AnalyzerContract",
-      "DraftTone"
+      "AnalyzerContract"
     ],
     "members": {
       "capabilities": "Advertise languages and outputs accurately so the session can validate requests and observations.",
@@ -533,16 +505,11 @@
   "QualiaClock": {
     "use": "Inject time into a session or debounce test so the same observation sequence can be replayed.",
     "examples": [
-      "SilentReader",
       "WaitForDebounce"
     ],
     "members": {
       "now": "Use elapsed time from a single clock for successive transitions. Moving backward can invalidate a request.",
       "sleep(for:)": "Await the delay and propagate cancellation so stale drafts cannot dispatch later."
-    },
-    "memberExamples": {
-      "now": "WaitForDebounce",
-      "sleep(for:)": "WaitForDebounce"
     }
   },
   "QualiaCommandExecution": {
@@ -762,18 +729,13 @@
   "QualiaDiagnosticEvent.TimingStage": {
     "use": "Compare elapsed durations for one request to decide which part of the pipeline to optimize.",
     "examples": [
-      "TraceRequest",
-      "CompareTimers"
+      "TraceRequest"
     ],
     "members": {
       "preparation": "Look for expensive language detection or large context windows.",
       "inference": "Compare analyzer runtimes using similar input sizes.",
       "stateAndPolicy": "Measure scene reduction and policy work independently of device playback.",
       "dispatch": "Check the cost of sending commands to the renderer."
-    },
-    "memberExamples": {
-      "stateAndPolicy": "CompareTimers",
-      "dispatch": "CompareTimers"
     }
   },
   "QualiaDiagnosticFact": {
@@ -903,7 +865,7 @@
   "QualiaErrorConvertible": {
     "use": "Adopt in a custom adapter to preserve an actionable failure category across the session’s redaction boundary.",
     "examples": [
-      "ClassifyFailure"
+      "ErrorConversion"
     ],
     "members": {
       "qualiaError": "Return an appropriate typed case with safe metadata so the runtime can classify the failure."
@@ -941,8 +903,7 @@
   "QualiaExecutionTiming": {
     "use": "Compare the cost of deciding what to play with the cost of sending it to the device.",
     "examples": [
-      "CompareTimers",
-      "PlaybackReceipt"
+      "CompareTimers"
     ],
     "members": {
       "stateAndPolicy": "Investigate reducer or policy complexity when this dominates the request.",
@@ -1012,8 +973,7 @@
   "QualiaInput": {
     "use": "Create one value per committed passage or draft edit. Keep a single meaning for each ID throughout the session.",
     "examples": [
-      "DraftTone",
-      "ReplayHistory"
+      "DraftTone"
     ],
     "members": {
       "id": "Use this key to pair an observation with the exact edit that produced it.",
@@ -1021,16 +981,12 @@
       "context": "Populate oldest first only for a standalone pipeline. A session rejects caller-supplied history.",
       "language": "Supply an explicit tag when known or configure detection before submitting untagged text.",
       "init(id:text:context:language:)": "Give each edit a fresh ID. Empty content throws `emptyInput` even when history is present."
-    },
-    "memberExamples": {
-      "context": "ReplayHistory"
     }
   },
   "QualiaInputID": {
     "use": "Keep event identity separate from message content. Two identical lines can be different story events.",
     "examples": [
-      "DraftTone",
-      "ReplayHistory"
+      "DraftTone"
     ],
     "members": {
       "rawValue": "Match this exact string with a stored edit ID. Case and whitespace matter.",
@@ -1073,14 +1029,10 @@
   "QualiaLanguageDetecting": {
     "use": "Inject a language recognizer for a particular corpus or deterministic tests.",
     "examples": [
-      "DetectLanguage",
-      "LanguageHint"
+      "LanguageDetector"
     ],
     "members": {
       "detectLanguage(in:)": "Return nil for insufficient evidence. Leave confidence filtering to the resolver."
-    },
-    "memberExamples": {
-      "detectLanguage(in:)": "LanguageHint"
     }
   },
   "QualiaLanguageDetection": {
@@ -1097,38 +1049,29 @@
   "QualiaLanguagePolicy": {
     "use": "Decide whether to trust metadata, text detection or a combination before analysis.",
     "examples": [
-      "DetectLanguage",
-      "PrepareDraft"
+      "DetectLanguage"
     ],
     "members": {
       "requireExplicit": "Use when the document supplies authoritative tags. A missing tag fails immediately.",
       "detect(allowed:)": "Resolve from text using the allow-list. A preparer still rejects an explicit tag the analyzer cannot handle.",
       "preferExplicitThenDetect(allowed:)": "Use an allowed explicit tag first. A disallowed tag fails and only a missing tag triggers detection."
-    },
-    "memberExamples": {
-      "detect(allowed:)": "PrepareDraft"
     }
   },
   "QualiaLanguageResolution": {
     "use": "Inspect how a resolver selected a tag before passing the prepared text to an analyzer.",
     "examples": [
-      "DetectLanguage",
-      "LanguageHint"
+      "DetectLanguage"
     ],
     "members": {
       "language": "Check the selected tag against the model’s accepted languages.",
       "source": "Use the origin to decide whether to offer a manual correction.",
       "confidence": "Built-in explicit resolutions have no detector score. Treat nil as unknown.",
       "init(language:source:confidence:)": "For custom resolvers, supply the origin and a finite optional confidence in 0…1."
-    },
-    "memberExamples": {
-      "source": "LanguageHint"
     }
   },
   "QualiaLanguageResolution.Source": {
     "use": "Distinguish a user or document choice from a language inferred by software.",
     "examples": [
-      "LanguageHint",
       "DetectLanguage"
     ],
     "members": {
@@ -1139,17 +1082,13 @@
   "QualiaLanguageResolver": {
     "use": "Apply language rules without running inference. Handle weak evidence and unsupported tags differently.",
     "examples": [
-      "DetectLanguage",
-      "PrepareDraft"
+      "DetectLanguage"
     ],
     "members": {
       "policy": "Inspect the active rule before debugging why a detector was skipped.",
       "minimumConfidence": "Results below this value become `languageUndetermined` before allow-list matching.",
       "init(policy:minimumConfidence:detector:diagnostics:)": "Use the default Apple detector or inject a fixture for repeatable threshold tests.",
       "resolve(for:)": "Returns the chosen tag and source. Prompt for more text on undetermined language or offer supported tags on rejection."
-    },
-    "memberExamples": {
-      "policy": "PrepareDraft"
     }
   },
   "QualiaLanguageResolving": {
@@ -1202,8 +1141,7 @@
   "QualiaObservation": {
     "use": "Return this from a custom analyzer or inspect it for unsmoothed model output before scene reduction.",
     "examples": [
-      "DraftTone",
-      "ReplayScene"
+      "DraftTone"
     ],
     "members": {
       "inputID": "Copy the input key exactly. A mismatched response fails validation.",
@@ -1212,36 +1150,23 @@
       "language": "Preserve the resolved language so the session can validate the result.",
       "analyzer": "Identify the implementation that produced this observation, including a selected backup.",
       "init(inputID:dimensions:signals:language:analyzer:)": "Supply matching ID and language. The session checks outputs against the capabilities declared by your adapter."
-    },
-    "memberExamples": {
-      "inputID": "ReplayScene",
-      "signals": "ReplayScene",
-      "language": "ReplayScene",
-      "analyzer": "ReplayScene",
-      "init(inputID:dimensions:signals:language:analyzer:)": "ReplayScene"
     }
   },
   "QualiaPreparationDiagnostic": {
     "use": "Diagnose a rejected request before spending time investigating the model. Counts and categories keep the passage out of the trace.",
     "examples": [
-      "PrepareDraft",
       "ExplainWindow"
     ],
     "members": {
       "language(policy:source:confidence:outcome:)": "Inspect policy, origin and confidence bucket together to explain an unresolved language.",
       "context(before:after:outcome:)": "Compare before and after counts to see what the context window dropped.",
       "analyzerRejected(_:)": "Check the analyzer’s capabilities when preparation selected a language or history it cannot handle."
-    },
-    "memberExamples": {
-      "context(before:after:outcome:)": "ExplainWindow",
-      "analyzerRejected(_:)": "ExplainWindow"
     }
   },
   "QualiaPreparationDiagnostic.AnalyzerRejection": {
     "use": "Separate two incompatible inputs that fail before prediction.",
     "examples": [
-      "ExplainWindow",
-      "PrepareDraft"
+      "ExplainWindow"
     ],
     "members": {
       "unsupportedLanguage": "Compare both the explicit hint and resolved tag with the analyzer’s language set.",
@@ -1317,8 +1242,7 @@
   "QualiaReactionConfigurationError": {
     "use": "Catch setup problems early by validating a policy against the analyzer and renderer before offering playback.",
     "examples": [
-      "PolicyValidation",
-      "ChooseStoryPolicy"
+      "PolicyValidation"
     ],
     "members": {
       "invalidThresholds": "Check normalized cutoffs, confidence gates and the order of start and stop thresholds.",
@@ -1377,8 +1301,7 @@
   "QualiaReactionPlan": {
     "use": "Return a proposal from a policy. The executor checks ownership and safety before applying it.",
     "examples": [
-      "GentlePulse",
-      "QuietScenes"
+      "GentlePulse"
     ],
     "members": {
       "hapticCommands": "Keep commands in dependency order. A failure prevents later commands from running.",
@@ -1387,26 +1310,17 @@
       "init(hapticCommands:rationale:nextState:)": "Build the command list and its proposed state together so their scoped IDs agree.",
       "preservingState(hapticCommands:rationale:from:)": "Use for a one-shot or no-op that should leave existing loops unchanged.",
       "reconciledStateAfterFailure(from:rendererActiveEffects:)": "After a partial failure, compare the proposed and prior effects with the renderer’s live patterns."
-    },
-    "memberExamples": {
-      "rationale": "QuietScenes",
-      "nextState": "QuietScenes",
-      "preservingState(hapticCommands:rationale:from:)": "QuietScenes"
     }
   },
   "QualiaReactionPolicy": {
     "use": "Implement a deterministic rule for translating a scene transition into haptic commands without performing I/O inside the policy.",
     "examples": [
-      "QuietScenes",
-      "GentlePulse"
+      "QuietScenes"
     ],
     "members": {
       "diagnosticIdentity": "Expose stable metadata when a trace should identify your custom policy.",
       "validate(analyzerCapabilities:hapticCapabilities:)": "Fail setup for an incompatible model or hardware feature before handling input.",
       "plan(for:context:)": "Read evidence and preferences, then return commands, rationale and proposed state. Let the executor handle playback."
-    },
-    "memberExamples": {
-      "diagnosticIdentity": "GentlePulse"
     }
   },
   "QualiaReactionRationale": {
@@ -1425,7 +1339,7 @@
   "QualiaReactionResultHandler": {
     "use": "Use the main-actor callback to apply the latest SwiftUI result to view state. Handle cancellation separately from a user-visible error.",
     "examples": [
-      "DraftEditor"
+      "HandleResult"
     ],
     "members": {}
   },
@@ -1468,8 +1382,7 @@
   "QualiaResponse": {
     "use": "Read the four stages side by side when an expected vibration is missing.",
     "examples": [
-      "PlaybackReceipt",
-      "ScriptedTap"
+      "PlaybackReceipt"
     ],
     "members": {
       "observation": "Inspect raw scores and the actual analyzer that produced them.",
@@ -1616,7 +1529,6 @@
   "QualiaScore": {
     "use": "Keep the magnitude of an emotion independent from how certain the model is about that estimate.",
     "examples": [
-      "DraftTone",
       "DecodeScore"
     ],
     "members": {
@@ -1625,11 +1537,6 @@
       "init(value:confidence:)": "Both numbers must be finite fractions in 0…1. Convert percentages before constructing a score.",
       "init(from:)": "Reject invalid saved scores during decoding before they enter the reducer.",
       "encode(to:)": "Store value and optional confidence separately so missing reliability survives a round trip."
-    },
-    "memberExamples": {
-      "init(value:confidence:)": "DecodeScore",
-      "init(from:)": "DecodeScore",
-      "encode(to:)": "DecodeScore"
     }
   },
   "QualiaSession": {
@@ -1706,7 +1613,7 @@
   "QualiaSessionError": {
     "use": "Handle lifecycle errors at the calling screen. Retrying every error immediately can resubmit an already accepted action.",
     "examples": [
-      "ReadPassage"
+      "DuplicateInput"
     ],
     "members": {
       "suspended": "Wait for `resume()` to finish before processing another passage.",
@@ -1757,8 +1664,7 @@
   "QualiaSignal": {
     "use": "Map model labels to stable semantic keys shared by the analyzer, reducer and policy.",
     "examples": [
-      "TensionScene",
-      "ReplayScene"
+      "TensionScene"
     ],
     "members": {
       "rawValue": "Check exact spelling and case across the model mapping and scene configuration.",
@@ -1771,9 +1677,6 @@
       "suspense": "Use as a continuous driver for the built-in heartbeat.",
       "threat": "Narrative tension takes the maximum of suspense, 0.8 times threat and 0.6 times urgency when those signals are available.",
       "impact": "Configure as an event so a sudden hit produces evidence only on its own transition."
-    },
-    "memberExamples": {
-      "impact": "ReplayScene"
     }
   },
   "QualiaSignalReduction": {
@@ -1800,7 +1703,7 @@
   "SentimentFeedback": {
     "use": "Use for a single English message screen. Keep the object alive across edits and bind its lifecycle to screen visibility.",
     "examples": [
-      "PreviewButton"
+      "FeedbackLifecycle"
     ],
     "members": {
       "response": "Read the last result for detailed policy and playback information.",
@@ -1820,8 +1723,7 @@
   "SentimentPulsePolicy": {
     "use": "Turn distance from neutral valence into a short pulse. Positive and negative tones use different sharpness values.",
     "examples": [
-      "GentlePulse",
-      "ScriptedTap"
+      "GentlePulse"
     ],
     "members": {
       "diagnosticIdentity": "Correlate a pulse decision with the installed policy fingerprint.",
@@ -1831,9 +1733,6 @@
       "init(configuration:)": "Start with defaults or inject a gentler intensity range.",
       "validate(analyzerCapabilities:hapticCapabilities:)": "Require both the valence dimension and basic haptic support before installing.",
       "plan(for:context:)": "Uses the current scene’s valence. At 0.60 the distance is 0.10, below the default 0.15 gate."
-    },
-    "memberExamples": {
-      "validate(analyzerCapabilities:hapticCapabilities:)": "ScriptedTap"
     }
   },
   "SentimentPulsePolicy.Configuration": {

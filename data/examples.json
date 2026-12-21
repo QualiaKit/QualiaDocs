@@ -1,37 +1,37 @@
 {
   "DraftTone": {
     "tab": "Score text",
-    "title": "Score a message before sending",
-    "outcome": "Pass `\"I’m glad you made it!\"` to `draftTone`. The result is a normalized value or nil if valence is absent. The exact score depends on the system analyzer."
+    "title": "Score a draft",
+    "outcome": "The observation carries the draft’s ID. Its optional valence runs from 0 to 1, with 0.5 at neutral. The exact score depends on the system analyzer."
   },
   "DetectLanguage": {
     "tab": "Detection",
-    "title": "Ask for a language when detection is uncertain",
-    "outcome": "An explicit English tag bypasses detection. With no tag, a confidence below 0.8 returns nil here. A confident unsupported language still throws."
+    "title": "Resolve the language of a draft",
+    "outcome": "An explicit English tag bypasses detection. With no tag, a confidence below 0.8 throws `languageUndetermined`. A confident result outside the allowed set throws `unsupportedLanguage`."
   },
   "EnglishBackup": {
-    "title": "Recover from an unavailable sentiment analyzer",
-    "outcome": "Supply a primary that produces only valence and rejects history. Only unavailability selects Apple. A remote or hybrid pipeline returns nil here."
+    "title": "Limit fallback to unavailability",
+    "outcome": "Use a valence-only primary analyzer without history support. Apple handles only unavailability. Inspect the combined execution mode before sending a draft."
   },
   "PlayAccent": {
-    "tab": "Tap",
+    "tab": "One-shot",
     "title": "Play a confirmation tap",
-    "outcome": "Keep a `CoreHapticRenderer` on the screen and pass it to `playConfirmation`. A false result lets the UI keep a visual confirmation on unsupported hardware."
+    "outcome": "A prepared renderer plays one accent. The tap ends on its own, so it needs no effect ID."
   },
   "FadeOut": {
-    "tab": "Fade out",
+    "tab": "Fade",
     "title": "Fade a sustained cue to silence",
-    "outcome": "The strength drops from 0.6 to zero over 400 ms. Skip this variant when either advanced feature is unavailable."
+    "outcome": "The intensity curve starts at 0.6 and reaches zero at the end of the 400 ms event."
   },
   "ReaderBeat": {
-    "tab": "Heartbeat",
-    "title": "Start or update one reader’s heartbeat",
-    "outcome": "Pass a prepared renderer, a stable reader owner and the time left in the scene. At 75 BPM the taps land at 0 and 200 ms in an 800 ms loop. Stop that owner when the reader closes."
+    "tab": "Loop",
+    "title": "Change a heartbeat in place",
+    "outcome": "Use a prepared renderer and two looping patterns. As tension rises, replace `calm` with `tense` under the same ID. At scene end, stop only this reader’s heartbeat."
   },
   "ChooseStoryPolicy": {
     "tab": "Reader mode",
-    "title": "Choose a reader mode before the first passage",
-    "outcome": "A suspense model with continuous support gets a six-second cap. Otherwise validation requires impact or shock plus basic haptics. Catch a failed validation to present a silent reader."
+    "title": "Choose a heartbeat or short accents",
+    "outcome": "Strict mode uses a six-second cap. In accents-only mode, validation requires impact or shock and basic haptic support."
   },
   "SilentReader": {
     "tab": "Silent mode",
@@ -39,8 +39,8 @@
     "outcome": "Use this dependency-based initializer for a custom clock or resolver. Pass an English input with no history to the returned session. Scene state advances and the command list stays empty."
   },
   "ChooseDiagnostics": {
-    "title": "Opt into local diagnostics",
-    "outcome": "Pass the result to the session configuration. With logging off, the no-op sink skips lazy event construction. With logging on, use the diagnostics category in Console."
+    "title": "Opt in to local diagnostics",
+    "outcome": "Pass `diagnostics` to the session configuration. With logging off, the no-op sink skips lazy event construction. With logging on, use the diagnostics category in Console."
   },
   "ReplayHistory": {
     "tab": "History",
@@ -49,17 +49,17 @@
   },
   "DiagnosticSnapshot": {
     "tab": "Snapshot",
-    "title": "Inspect a bounded trace in a test",
-    "outcome": "This fixture captures two lifecycle events. With a one-event report, only reset is shown and `omittedEventCount` is 1. Draining frees the recording buffer."
+    "title": "Keep the latest lifecycle event",
+    "outcome": "The report keeps the reset and omits the earlier creation event. Draining the sink frees its recording buffer."
   },
   "TraceRequest": {
     "tab": "Trace",
-    "title": "Find what happened to one tap",
-    "outcome": "Filter a captured trace by the session’s diagnostic ID and one generation. Check suppressions before interpreting a zero tap count. A failed play is excluded."
+    "title": "Trace one request",
+    "outcome": "Filter by session ID and generation. Only successful plays count. A suppression can explain why a request had no taps."
   },
   "ProfileModel": {
-    "title": "Time predictions for one model version",
-    "outcome": "Use the metadata supplied to your adapter. The filter excludes other versions and setup work so the result contains only matching prediction durations."
+    "title": "Measure prediction time for one model",
+    "outcome": "The filter keeps prediction durations for the requested identifier and version. Setup and other model versions are excluded."
   },
   "ClassifyFailure": {
     "title": "Keep adapter exceptions out of a trace",
@@ -72,8 +72,8 @@
   },
   "TapPreferences": {
     "tab": "Taps",
-    "title": "Allow taps and turn off sustained effects",
-    "outcome": "Use this configuration at session creation. Apply its preferences to an existing session with `updateHapticPreferences`. The configured intensity scale is 0.5."
+    "title": "Allow taps and disable loops",
+    "outcome": "Set `enabled` from the user’s preference. With feedback enabled, the session permits taps at half intensity and suppresses continuous effects."
   },
   "PrepareDraft": {
     "tab": "Prepare text",
@@ -83,7 +83,7 @@
   "LanguageHint": {
     "tab": "Language hint",
     "title": "Reproduce a borderline detection",
-    "outcome": "The test detector reports 0.79 against a minimum of 0.80. Its diagnostic reports `belowThreshold` and `undetermined`. The resolver throws even though English is allowed."
+    "outcome": "The fixed detector supplies English with confidence 0.79. The resolver requires 0.80, emits a `belowThreshold` diagnostic and throws `languageUndetermined`."
   },
   "ExplainWindow": {
     "tab": "Context",
@@ -91,29 +91,29 @@
     "outcome": "Use this in a diagnostics view. If the fragment count falls from three to one, the message reports two removals. An oversized current passage needs a different action."
   },
   "EditorSettings": {
-    "tab": "Settings",
-    "title": "Validate a saved typing delay",
-    "outcome": "Call with a stored delay in milliseconds. A negative delay restores the built-in settings. The throwing initializer keeps invalid preferences away from the SwiftUI convenience modifier."
+    "tab": "Recovery",
+    "title": "Recover from an invalid typing delay",
+    "outcome": "A negative saved delay selects the default configuration. Other errors propagate."
   },
   "PreviewSession": {
     "tab": "Draft",
     "title": "Create a session for live drafts",
-    "outcome": "Call once on the main actor and reuse the session for edits. An untagged draft goes through language detection. On a device without haptics the same session still returns a score."
+    "outcome": "Use a renderer that supports taps. Reuse the session across edits. It detects the language of untagged drafts and keeps no earlier messages."
   },
   "DraftEditor": {
     "tab": "Editor",
     "title": "Debounce typing in SwiftUI",
-    "outcome": "Inject a dedicated session with language detection. Each new edit replaces the pending task. Short and blank drafts are skipped. Cancellation leaves the screen free of error alerts."
+    "outcome": "Keep a dedicated session in the parent view. The default configuration waits 350 ms after an edit and skips drafts shorter than three characters."
   },
   "PreviewButton": {
     "tab": "Button",
-    "title": "Add a tone check to a message screen",
-    "outcome": "The modifier activates feedback while the screen is visible. Tap the button after setup. A score of 0.5 means neutral. The score remains useful on devices without vibration."
+    "title": "Check a draft on demand",
+    "outcome": "Keep `feedback` as a `@StateObject` initialized with `SentimentFeedback()`. The modifier activates it while the view is visible. A score of 0.5 is neutral."
   },
   "ReadPassage": {
     "tab": "Passage",
-    "title": "Resume a reader before submitting a passage",
-    "outcome": "Submit an input with a fresh ID and no external history. A duplicate action returns nil here. Other errors propagate so the host can report a failed cleanup or analysis."
+    "title": "Resume before submitting a passage",
+    "outcome": "A suspended session resumes before processing the next input. A transition in progress throws. Give every accepted passage a fresh input ID."
   },
   "TensionScene": {
     "tab": "Suspense",
@@ -126,9 +126,9 @@
     "outcome": "The first suspense score is 0.9 and the narrative active cutoff is 0.7. The result is active with a rising trend. Impact stays on the transition and never becomes a stored signal."
   },
   "RestoreEvent": {
-    "tab": "Restore",
-    "title": "Validate a saved transition",
-    "outcome": "Pass consecutive snapshots from a replay and the original impact score. A timestamp that moved backward or a skipped revision discards the pair. Other validation failures propagate."
+    "tab": "Recovery",
+    "title": "Recover from an invalid replay",
+    "outcome": "Use consecutive snapshots and the original impact score. A timestamp that moved backward or a skipped revision discards the pair. Other errors propagate."
   },
   "GentlePulse": {
     "tab": "Pulse",
@@ -137,12 +137,12 @@
   },
   "QuietScenes": {
     "tab": "Silence",
-    "title": "Explain why a quiet scene skipped playback",
-    "outcome": "Use this policy as a gate around your existing narrative policy. An idle scene keeps the current state and records a stable reason. Active scenes follow the wrapped policy."
+    "title": "Explain a silent preview",
+    "outcome": "Install this policy for a preview session. It preserves reaction state, sends no commands and records why the preview stayed silent."
   },
   "RestoreLoop": {
-    "title": "Restore one applied loop",
-    "outcome": "Use the actual renderer snapshot and the saved strength. This example discards a record with an invalid normalized value. A valid entry can be found by the same scoped ID."
+    "title": "Recover a saved loop",
+    "outcome": "Use the active effect and its saved strength. An invalid normalized value discards the record. A valid entry keeps its original scoped ID."
   },
   "LatestOnly": {
     "title": "Drop a stale reaction after asynchronous work",
@@ -181,13 +181,13 @@
   },
   "AuditEvidence": {
     "tab": "Audit",
-    "title": "Find incomplete release evidence",
-    "outcome": "Pass a decoded generic manifest. The result lists unresolved gate entries and incomplete provenance records for review. The analyzer checks the full contract at load time.",
+    "title": "Find incomplete provenance",
+    "outcome": "A record needs a verified status, a value and an evidence reference. The list identifies missing or incomplete records.",
     "fixture": "CoreML/exclusive-logits-v2"
   },
   "ClassMapping": {
-    "title": "Translate a raw label into a signal lookup",
-    "outcome": "For `LABEL_0` in `CoreML/exclusive-logits-v2`, this returns the key `com.qualiakit.fixture.component0` and the documented meaning. Look up that key in the observation’s signals dictionary.",
+    "title": "Map a raw label to a signal",
+    "outcome": "In the test fixture, `LABEL_0` maps to `com.qualiakit.fixture.component0`. Use the signal key to read the score from the observation.",
     "fixture": "CoreML/exclusive-logits-v2"
   },
   "TokenBudget": {
@@ -198,8 +198,8 @@
   },
   "InputRoles": {
     "tab": "Token IDs",
-    "title": "Find the input feature for token IDs",
-    "outcome": "In `CoreML/exclusive-logits-v2` the token IDs go into `pieces`, a required Int32 vector of length eight. The mask goes into a separate feature named `visible`.",
+    "title": "Find the token ID tensor",
+    "outcome": "In the test fixture, the input named `pieces` holds eight token IDs. The separate `visible` tensor carries the attention mask.",
     "fixture": "CoreML/exclusive-logits-v2"
   },
   "ControlledDraft": {
@@ -208,13 +208,13 @@
   },
   "ScriptedTap": {
     "tab": "Tap",
-    "title": "Prove a strong score plans and dispatches a tap",
-    "outcome": "The fixture matches by ID. With 0.90 valence, the distance from neutral is 0.40, above the default cutoff of 0.15. The recording renderer accepts one tap. Change the fixture to 0.55 and expect zero."
+    "title": "Count accepted taps",
+    "outcome": "Match the observation to the input ID and use the sentiment preview policy. Valence 0.90 produces one tap. A score of 0.55 falls inside the neutral range and produces none."
   },
   "FailedAttempt": {
     "tab": "Failure",
-    "title": "Verify a renderer failure was recorded",
-    "outcome": "Inject after preparation so the next command consumes the failure. The failed attempt stays in history with its timestamp and no active effects."
+    "title": "Inspect a failed command",
+    "outcome": "On a prepared recording renderer, the next playback attempt fails with `playerStartFailed`. The history keeps the failed command and its timestamp."
   },
   "SuspendedReset": {
     "tab": "Reset",
@@ -227,8 +227,8 @@
     "outcome": "Waiting for registration prevents a race between the task and the test. The result is exactly 350 milliseconds after the initial instant."
   },
   "LegacyPattern": {
-    "title": "Replace the shared positive cue",
-    "outcome": "In a legacy app, call this once from the main actor. It registers two taps 100 ms apart and plays the pattern at half gain through the public engine. The manager’s provider is internal."
+    "title": "Register a two-tap pattern",
+    "outcome": "A prepared legacy engine plays two taps 100 ms apart at half gain. The manager’s provider is internal."
   },
   "SelectProvider": {
     "tab": "Provider",
@@ -237,8 +237,8 @@
   },
   "MockLoop": {
     "tab": "Cleanup",
-    "title": "Check legacy cleanup without physical playback",
-    "outcome": "After the stop, the mock retains one requested pattern and a gain of 0.5. Its looping flag is false."
+    "title": "Check playback without hardware",
+    "outcome": "A prepared mock records the pattern at a gain of 0.5. Stopping the loop clears its looping flag."
   },
   "LegacyTone": {
     "tab": "Keywords",
@@ -261,8 +261,8 @@
   },
   "PlaybackSettings": {
     "tab": "Mute",
-    "title": "Turn off vibration while keeping the scene",
-    "outcome": "Await this change from a settings action. The existing session keeps its semantic history. A failure during cleanup must be handled before the next submission."
+    "title": "Mute an active session",
+    "outcome": "The existing session keeps its scene history. Await the preference change before submitting the next passage."
   },
   "StorySession": {
     "tab": "Story",
@@ -271,8 +271,8 @@
   },
   "CompareTimers": {
     "tab": "Timing",
-    "title": "Find the slower half of playback",
-    "outcome": "Enable diagnostics when creating the session. A nil result means this response has no execution timing. Inference time is recorded separately in the trace."
+    "title": "Compare planning and dispatch",
+    "outcome": "Enable diagnostics when creating the session. A missing timing record yields nil. Inference time appears separately in the trace."
   },
   "DecodeScore": {
     "tab": "Validate score",
@@ -281,27 +281,84 @@
   },
   "EvidenceKind": {
     "tab": "Decode",
-    "title": "Read an architecture field from JSON evidence",
-    "outcome": "The `exclusive-logits-v2` fixture describes its synthetic architecture as an object. Read the family only if it exists and is a string. Preserve other metadata for separate review.",
+    "title": "Read a model’s architecture family",
+    "outcome": "The test fixture describes the architecture with an object. Read the family only if its value is a string.",
     "fixture": "CoreML/exclusive-logits-v2"
   },
   "PolicyValidation": {
-    "tab": "Validation",
-    "title": "Choose a recovery for incompatible playback",
-    "outcome": "Call before enabling strict story mode. A valence-only analyzer needs a different policy. A renderer without continuous support may still handle accents if the analyzer supplies those events."
+    "tab": "Recovery",
+    "title": "Recover from an incompatible policy",
+    "outcome": "A valence-only analyzer needs a different policy. A renderer without continuous support may still handle accents if the analyzer supplies impact or shock."
   },
   "AnalyzerContract": {
     "tab": "Classifier",
-    "title": "Adapt a classifier that already returns a probability",
-    "outcome": "Supply an async model function that returns the chance of a positive review between zero and one. The adapter rejects history and non-English text. The model must perform local inference to satisfy this capability declaration."
+    "title": "Adapt a local review classifier",
+    "outcome": "Pass an identity, English-only capabilities and a local predictor that returns a probability. Each observation carries the input ID and analyzer identity."
   },
   "MissingFixture": {
-    "title": "Report a missing scripted observation",
-    "outcome": "Use an empty fixture to check how a test surfaces a missing observation. The returned ID is `next-line`. In a playback test, supply a matching observation before submitting that input."
+    "title": "Identify an unexpected input",
+    "outcome": "With an empty fixture, analyzing the input throws `missingFixture` with that input’s ID. The test can report exactly which observation is missing."
   },
   "CapabilityPresets": {
     "tab": "Profiles",
-    "title": "Test feedback on three device profiles",
-    "outcome": "Call `checkReaderCues()` to exercise all three branches without hardware. The `.full` preset allows a fade, a taps-only device gets a short accent, and `.unavailable` keeps the visual cue. In the app, pass `renderer.capabilities` to `readerCue(for:)`."
+    "title": "Test three device profiles",
+    "outcome": "Use `tapsOnly` to test short cues, `.unavailable` for the visual fallback and `.full` for fades. Read the actual renderer’s capabilities in production."
+  },
+  "RendererLifecycle": {
+    "title": "Prepare the engine for a preview",
+    "outcome": "On supported hardware, a successful `prepare()` moves the renderer from `.idle` to `.ready`. Suspend it when the screen goes into the background."
+  },
+  "OwnedLoop": {
+    "title": "Stop one reader’s effects",
+    "outcome": "Start with a prepared renderer and a looping pattern named `beat`. Only effects belonging to this reader stop. Another reader can use the same name under a different owner."
+  },
+  "TimedLoop": {
+    "title": "Repeat a tick for four seconds",
+    "outcome": "With a transient `tick` at time zero, the pattern repeats every 800 ms. Playback ends after five cycles."
+  },
+  "HeartbeatCycle": {
+    "title": "Build a double beat",
+    "outcome": "At 75 BPM each cycle lasts 800 ms. The second tap lands 200 ms after the first. Playback stops after 12 seconds."
+  },
+  "UnsupportedFeature": {
+    "tab": "Recovery",
+    "title": "Choose a simpler cue",
+    "outcome": "A renderer that lacks curve support can still play a steady buzz. If it also lacks continuous haptics, use a tap. Other errors propagate."
+  },
+  "AnalyzerProfile": {
+    "title": "Declare an on-device text analyzer",
+    "outcome": "The analyzer accepts English text without history and returns valence. A policy that needs suspense cannot use this profile."
+  },
+  "ErrorConversion": {
+    "title": "Classify a malformed prediction",
+    "outcome": "The adapter can throw `MalformedPrediction()` without exposing raw model output. QualiaKit reads the structured reason through `qualiaError`."
+  },
+  "LanguageDetector": {
+    "title": "Supply a fixed language candidate",
+    "outcome": "Use a known candidate in a resolver test. Empty text yields no detection. All other inputs return the same language and confidence."
+  },
+  "AnalyzerIdentity": {
+    "title": "Identify the model behind a score",
+    "outcome": "Record the model and version on the observation so you can compare scores across releases without storing the original review."
+  },
+  "HandleResult": {
+    "title": "Display a reaction result",
+    "outcome": "Pass `receive` as the modifier’s `onResult` handler. It updates the label on the main actor and leaves the previous label alone when an edit is cancelled."
+  },
+  "LanguageCandidate": {
+    "title": "Inspect a language candidate",
+    "outcome": "A candidate includes a language and a confidence score. If the detector returns nil, ask for a language tag."
+  },
+  "DuplicateInput": {
+    "title": "Ignore a repeated passage",
+    "outcome": "Submitting the same accepted input ID again produces no new response here. Other session errors propagate."
+  },
+  "FeedbackLifecycle": {
+    "title": "Read the score before leaving a screen",
+    "outcome": "Activate feedback before analyzing the draft. Save the optional score before deactivating. In SwiftUI, the view modifier manages activation for you."
+  },
+  "GateConditions": {
+    "title": "Check the release gate",
+    "outcome": "An open gate with all four conditions resolved passes this check. The runtime validates the rest of the manifest when loading the model."
   }
 }

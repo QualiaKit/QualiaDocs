@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from project import PACKAGE, SITE
+from reference import visible_swift
 
 SNIPPETS = sorted((SITE / "snippets").glob("*.swift"))
 FIXTURE = PACKAGE / "Packages/QualiaCoreML/Tests/QualiaCoreMLTests/Resources/CoreML/exclusive-logits-v2"
@@ -24,9 +25,14 @@ def main():
         sdk = subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--show-sdk-path"], text=True).strip()
         target = "arm64-apple-ios16.0"
         ios = compile_package(root / "ios", "--sdk", sdk, "--triple", target)
-        subprocess.run(["xcrun", "swiftc", "-typecheck", "-parse-as-library", "-sdk", sdk,
-                        "-target", target, "-I", ios, *SNIPPETS], check=True)
-        print(f"Checked {len(SNIPPETS)} iOS examples")
+        for snippet in SNIPPETS:
+            visible_swift(snippet)
+            subprocess.run([
+                "xcrun", "swiftc", "-parse-as-library", "-c", "-warnings-as-errors",
+                "-sdk", sdk, "-target", target, "-I", ios, snippet,
+                "-o", root / f"{snippet.stem}.o",
+            ], check=True)
+        print(f"Compiled {len(SNIPPETS)} standalone iOS examples")
         mac = compile_package(root / "mac")
         libraries = ["QualiaCoreML", "QualiaTesting", "QualiaKit", "QualiaBert", "Qualia"]
         if (mac / "libQualiaKit.a").exists():

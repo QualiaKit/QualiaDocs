@@ -1,7 +1,9 @@
+// snippet.hide
 import Foundation
 import QualiaCoreML
 
 func requiredFiles(in data: Data) throws -> [String] {
+// snippet.show
     let manifest = try QualiaModelManifest.decode(data)
     guard let runtime = manifest.runtime else {
         throw CoreMLRuntimeError.unsupportedExecutionContract
@@ -16,5 +18,7 @@ func requiredFiles(in data: Data) throws -> [String] {
     } else {
         names.append(asset.path)
     }
+// snippet.hide
     return names.sorted()
 }
+// snippet.show

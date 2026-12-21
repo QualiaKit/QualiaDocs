@@ -1,3 +1,4 @@
+// snippet.hide
 import QualiaKit
 import QualiaTesting
 
@@ -5,15 +6,23 @@ import QualiaTesting
 func failedAttempt() throws -> HapticRecordingEntry? {
     let renderer = RecordingHapticRenderer()
     try renderer.prepare()
-    renderer.failNext(with: .playerStartFailed)
     let tap = try HapticEvent.transient(
-        at: .zero, intensity: HapticValue(0.3), sharpness: HapticValue(0.5)
+        at: .zero,
+        intensity: HapticValue(0.45),
+        sharpness: HapticValue(0.7)
     )
-    let cue = try HapticPattern(duration: .milliseconds(90), events: [tap])
+    let pattern = try HapticPattern(duration: .milliseconds(80), events: [tap])
+// snippet.show
+    renderer.failNext(with: .playerStartFailed)
+
     do {
-        try renderer.execute(.play(pattern: cue, channel: .accent))
-        return nil
+        try renderer.execute(.play(pattern: pattern, channel: .accent))
     } catch HapticError.playerStartFailed {
-        return renderer.history.last { $0.result == .failure(.playerStartFailed) }
+        let attempt = renderer.history.last
+        assert(attempt?.result == .failure(.playerStartFailed))
+        return attempt
     }
+// snippet.hide
+    return nil
 }
+// snippet.show

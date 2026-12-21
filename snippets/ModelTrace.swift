@@ -1,9 +1,9 @@
+// snippet.hide
 import QualiaCoreML
 
-func traceConfiguration(
-    units: CoreMLAnalyzerConfiguration.ComputeUnits = .cpuOnly
-) -> CoreMLAnalyzerConfiguration {
-    CoreMLAnalyzerConfiguration(computeUnits: units) { event in
+func traceConfiguration() -> CoreMLAnalyzerConfiguration {
+// snippet.show
+    let configuration = CoreMLAnalyzerConfiguration(computeUnits: .cpuOnly) { event in
         switch event.stage {
         case .tokenized:
             if let dropped = event.truncatedTokenCount, dropped > 0 {
@@ -15,4 +15,7 @@ func traceConfiguration(
             break
         }
     }
+// snippet.hide
+    return configuration
 }
+// snippet.show

@@ -1,6 +1,13 @@
+// snippet.hide
 import QualiaKit
 
-func slowerStage(in receipt: QualiaExecutionSummary) -> QualiaDiagnosticEvent.TimingStage? {
-    guard let timing = receipt.timing else { return nil }
-    return timing.stateAndPolicy > timing.dispatch ? .stateAndPolicy : .dispatch
+func slowerStage(in response: QualiaResponse) -> QualiaDiagnosticEvent.TimingStage? {
+// snippet.show
+    guard let timing = response.execution.timing else { return nil }
+
+    return timing.stateAndPolicy > timing.dispatch
+        ? .stateAndPolicy
+        : .dispatch
+// snippet.hide
 }
+// snippet.show

@@ -1,23 +1,24 @@
+// snippet.hide
 import QualiaKit
 
 @MainActor
-func previewSession() async throws -> QualiaSession {
+func previewSession(renderer: any HapticRendering) async throws -> QualiaSession {
+// snippet.show
     let analyzer = AppleSentimentAnalyzer()
-    let device = CoreHapticRenderer()
-    let renderer: any HapticRendering = device.capabilities.supportsHaptics ? device : NoOpHapticRenderer()
-    let language = try QualiaLanguageConfiguration(
-        policy: .preferExplicitThenDetect(allowed: analyzer.capabilities.languages),
-        minimumConfidence: 0.7
-    )
-    let reaction: QualiaReactionConfiguration = renderer.capabilities.supportsHaptics
-        ? .sentimentPreview(.default) : .noReaction
     let settings = try QualiaSessionConfiguration(
-        language: language,
+        language: .init(
+            policy: .preferExplicitThenDetect(allowed: analyzer.capabilities.languages),
+            minimumConfidence: 0.7
+        ),
         context: .init(maximumFragments: 0, maximumCharacters: 4000),
         sceneState: .sentimentPreview,
-        reaction: reaction
+        reaction: .sentimentPreview(.default)
     )
-    return try await QualiaSession.configured(
+
+    let session = try await QualiaSession.configured(
         analyzer: analyzer, renderer: renderer, configuration: settings
     )
+// snippet.hide
+    return session
 }
+// snippet.show

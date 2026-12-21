@@ -1,18 +1,18 @@
+// snippet.hide
 import QualiaKit
 
-func draftTone(_ text: String) async throws -> Float? {
-    let analyzer: any QualiaAnalyzing = AppleSentimentAnalyzer()
-    let language = try QualiaLanguage(rawValue: "en")
-    guard analyzer.capabilities.languages.contains(language),
-          analyzer.capabilities.dimensions.contains(.valence) else { return nil }
-
+func draftTone() async throws -> Float? {
+// snippet.show
+    let analyzer = AppleSentimentAnalyzer()
     let input = try QualiaInput(
         id: QualiaInputID(rawValue: "draft-1"),
-        text: text,
-        language: language
+        text: "I’m glad you made it!",
+        language: QualiaLanguage(rawValue: "en")
     )
-    let result: QualiaObservation = try await analyzer.analyze(input)
-    let dimensions: QualiaDimensions = result.dimensions
-    let score: QualiaScore? = dimensions.valence
-    return score?.value
+
+    let observation = try await analyzer.analyze(input)
+    let valence = observation.dimensions.valence?.value
+// snippet.hide
+    return valence
 }
+// snippet.show

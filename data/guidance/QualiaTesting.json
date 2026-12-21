@@ -133,8 +133,7 @@
     "use": "Replace the physical renderer in tests that need lifecycle, timing, ownership or failure assertions.",
     "examples": [
       "FailedAttempt",
-      "SuspendedReset",
-      "ScriptedTap"
+      "SuspendedReset"
     ],
     "members": {
       "capabilities": "Set these at construction to emulate limited hardware during policy validation.",
@@ -167,10 +166,7 @@
       "isSuspended": "SuspendedReset",
       "suspend()": "SuspendedReset",
       "resume()": "SuspendedReset",
-      "simulateEngineReset()": "SuspendedReset",
-      "capabilities": "ScriptedTap",
-      "commands": "ScriptedTap",
-      "init(capabilities:now:)": "ScriptedTap"
+      "simulateEngineReset()": "SuspendedReset"
     }
   },
   "RecordingQualiaDiagnosticsSink": {

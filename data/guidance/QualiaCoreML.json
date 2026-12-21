@@ -63,8 +63,7 @@
   "CoreMLRuntimeError": {
     "use": "Catch this error directly around model loading or inference when your app can repair local assets. At a session boundary the runtime may expose a broader category.",
     "examples": [
-      "ModelRecovery",
-      "GoldenPrediction"
+      "ModelRecovery"
     ],
     "members": {
       "invalidManifest": "Check JSON structure, required keys, identifiers and digest spelling. Start with a known working manifest from the matching adapter.",
@@ -87,9 +86,6 @@
       "unexpectedLabels": "Match the full returned key set and predicted winner to the declared labels.",
       "invalidNumericOutput": "Reject nonfinite values, out-of-range probabilities and exclusive distributions whose sum differs from one by more than 0.00001.",
       "qualiaError": "Map adapter errors to shared categories for a host UI. Missing assets become model unavailability while digest failures become manifest errors."
-    },
-    "memberExamples": {
-      "missingOutput": "GoldenPrediction"
     }
   },
   "CoreMLRuntimeEvent": {
@@ -215,7 +211,7 @@
   "QualiaModelManifest.Gate": {
     "use": "Inspect the manifest’s readiness checks before distributing a generic classifier.",
     "examples": [
-      "AuditEvidence"
+      "GateConditions"
     ],
     "members": {
       "status": "Execution requires an open gate. The runtime also validates each piece of evidence.",
@@ -225,8 +221,7 @@
   "QualiaModelManifest.JSONValue": {
     "use": "Inspect heterogeneous provenance metadata without forcing a string representation or losing nested structure.",
     "examples": [
-      "EvidenceKind",
-      "AuditEvidence"
+      "EvidenceKind"
     ],
     "members": {
       "string(_:)": "Display a textual source or dataset identifier.",
@@ -237,9 +232,6 @@
       "null": "Preserve an explicit JSON null separately from an absent key.",
       "init(from:)": "Use a JSON decoder to inspect a standalone metadata value of unknown shape.",
       "encode(to:)": "Re-encode the value to preserve its JSON type when exporting a review."
-    },
-    "memberExamples": {
-      "null": "AuditEvidence"
     }
   },
   "QualiaModelManifest.Label": {
@@ -265,8 +257,7 @@
   "QualiaModelManifest.Model": {
     "use": "Review identity, supported languages and training evidence when installing a new model release.",
     "examples": [
-      "ManifestOverview",
-      "AuditEvidence"
+      "EvidenceKind"
     ],
     "members": {
       "identifier": "Use a stable nonblank model identifier to join related releases.",
@@ -276,11 +267,6 @@
       "architectureFamily": "Check the recorded architecture against your intended adapter.",
       "license": "Inspect verified license metadata as part of your distribution review.",
       "componentSha256": "For a generic source model, match the source filename and digest to the asset definition."
-    },
-    "memberExamples": {
-      "task": "AuditEvidence",
-      "architectureFamily": "AuditEvidence",
-      "license": "AuditEvidence"
     }
   },
   "QualiaModelManifest.Output": {
@@ -330,8 +316,7 @@
   "QualiaModelManifest.Tokenizer": {
     "use": "Verify preprocessing parity with training when wrong tokens or excessive truncation affect predictions.",
     "examples": [
-      "TokenBudget",
-      "InputRoles"
+      "TokenBudget"
     ],
     "members": {
       "type": "The generic adapter supports `qualia-ascii-whitespace-v1`. Use the dedicated adapter for WordPiece.",
@@ -345,9 +330,6 @@
       "trainingIdentity": "Check the verified training tokenizer name against the declared type.",
       "trainingVersion": "Use the verified training version supported by that tokenizer. The generic version is `1`.",
       "contextPairSupport": "Check verified template and mode. The generic adapter accepts only single text."
-    },
-    "memberExamples": {
-      "maxSequenceLength": "InputRoles"
     }
   },
   "QualiaModelSource": {

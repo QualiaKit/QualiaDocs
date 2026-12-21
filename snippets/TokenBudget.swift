@@ -1,6 +1,8 @@
+// snippet.hide
 import QualiaCoreML
 
 func contentBudget(_ tokenizer: QualiaModelManifest.Tokenizer) throws -> Int {
+// snippet.show
     guard let layout = tokenizer.contextPairSupport.value,
           layout.mode == "singleText", layout.template == "[CLS] text [SEP]" else {
         throw CoreMLRuntimeError.unsupportedTemplate
@@ -10,5 +12,8 @@ func contentBudget(_ tokenizer: QualiaModelManifest.Tokenizer) throws -> Int {
           start.id != end.id, tokenizer.maxSequenceLength >= 3 else {
         throw CoreMLRuntimeError.invalidVocabulary
     }
-    return tokenizer.maxSequenceLength - 2
+    let budget = tokenizer.maxSequenceLength - 2
+// snippet.hide
+    return budget
 }
+// snippet.show

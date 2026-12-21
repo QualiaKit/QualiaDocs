@@ -1,6 +1,7 @@
+// snippet.hide
 import Foundation
 import QualiaCoreML
-
+// snippet.show
 struct ReaderModels: QualiaModelSource {
     let installed: URL?
     let bundled: BundledQualiaModelSource

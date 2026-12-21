@@ -1,25 +1,17 @@
+// snippet.hide
 import QualiaKit
 
 func checkReaderCues() {
-    assert(readerCue(for: .full) == .fade)
-    assert(readerCue(for: .unavailable) == .visualOnly)
-
+// snippet.show
     let tapsOnly = HapticCapabilities(
         supportsHaptics: true,
         supportsContinuousHaptics: false,
         supportsParameterCurves: false
     )
-    assert(readerCue(for: tapsOnly) == .tap)
-}
 
-enum ReaderCue {
-    case visualOnly, tap, fade
+    assert(tapsOnly.supportsHaptics)
+    assert(!HapticCapabilities.unavailable.supportsHaptics)
+    assert(HapticCapabilities.full.supportsParameterCurves)
+// snippet.hide
 }
-
-func readerCue(for device: HapticCapabilities) -> ReaderCue {
-    guard device.supportsHaptics else { return .visualOnly }
-    guard device.supportsContinuousHaptics, device.supportsParameterCurves else {
-        return .tap
-    }
-    return .fade
-}
+// snippet.show

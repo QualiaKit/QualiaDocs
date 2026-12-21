@@ -1,10 +1,12 @@
+// snippet.hide
 import QualiaKit
 
 func storySetupHint(
-    analyzer: QualiaAnalyzerCapabilities, device: HapticCapabilities
+    model: QualiaAnalyzerCapabilities, device: HapticCapabilities
 ) throws -> String? {
+// snippet.show
     do {
-        try HorrorNarrativePolicy().validate(analyzerCapabilities: analyzer, hapticCapabilities: device)
+        try HorrorNarrativePolicy().validate(analyzerCapabilities: model, hapticCapabilities: device)
         return nil
     } catch QualiaReactionConfigurationError.missingAnalyzerSignal(.suspense) {
         return "Choose a model with suspense scores."
@@ -13,4 +15,6 @@ func storySetupHint(
     } catch QualiaReactionConfigurationError.hapticsUnavailable {
         return "Use silent reading on this device."
     }
+// snippet.hide
 }
+// snippet.show

@@ -1,3 +1,4 @@
+// snippet.hide
 import QualiaKit
 
 func prepareDraft(_ input: QualiaInput, sink: any QualiaDiagnosticsSink) async throws -> QualiaInput {
@@ -5,6 +6,7 @@ func prepareDraft(_ input: QualiaInput, sink: any QualiaDiagnosticsSink) async t
     let record: @Sendable (QualiaPreparationDiagnostic) -> Void = { event in
         sink.emit(.preparation(event))
     }
+// snippet.show
     let resolver = try QualiaLanguageResolver(
         policy: .detect(allowed: analyzer.capabilities.languages),
         minimumConfidence: 0.7,
@@ -17,5 +19,8 @@ func prepareDraft(_ input: QualiaInput, sink: any QualiaDiagnosticsSink) async t
     let preparer = QualiaInputPreparer(
         languageResolver: resolver, contextWindow: window, diagnostics: record
     )
-    return try await preparer.prepare(input, for: analyzer.capabilities)
+    let prepared = try await preparer.prepare(input, for: analyzer.capabilities)
+// snippet.hide
+    return prepared
 }
+// snippet.show

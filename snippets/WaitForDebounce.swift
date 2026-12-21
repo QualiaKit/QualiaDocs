@@ -1,6 +1,8 @@
+// snippet.hide
 import QualiaTesting
 
 func debounceDeadline() async throws -> Duration {
+// snippet.show
     let clock = TestQualiaClock()
     let pending = Task {
         try await clock.sleep(for: .milliseconds(350))
@@ -8,5 +10,8 @@ func debounceDeadline() async throws -> Duration {
     }
     try await clock.waitUntilSleeping()
     try clock.advance(by: .milliseconds(350))
-    return try await pending.value
+    let deadline = try await pending.value
+// snippet.hide
+    return deadline
 }
+// snippet.show

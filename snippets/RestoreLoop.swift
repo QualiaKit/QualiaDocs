@@ -1,6 +1,8 @@
+// snippet.hide
 import QualiaKit
 
 func restoreLoop(_ effect: HapticActiveEffect, strength: Float) throws -> QualiaReactionState {
+// snippet.show
     guard effect.channel == .ambient else { return .empty }
     do {
         let saved = try QualiaAppliedAmbientState(
@@ -10,4 +12,6 @@ func restoreLoop(_ effect: HapticActiveEffect, strength: Float) throws -> Qualia
     } catch QualiaReactionStateError.invalidNormalizedValue {
         return .empty
     }
+// snippet.hide
 }
+// snippet.show

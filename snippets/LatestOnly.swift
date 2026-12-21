@@ -1,3 +1,4 @@
+// snippet.hide
 import QualiaKit
 
 @MainActor
@@ -5,11 +6,15 @@ func reactToLatest(
     using executor: QualiaReactionExecutor,
     load: () async throws -> QualiaSceneTransition
 ) async throws -> QualiaReactionPlan? {
-    let ticket: QualiaReactionExecutor.Request = executor.beginRequest()
+// snippet.show
+    let ticket = executor.beginRequest()
     let change = try await load()
-    return try executor.execute(
+    let plan = try executor.execute(
         for: change, policy: SentimentPulsePolicy(),
         analyzerCapabilities: AppleSentimentAnalyzer().capabilities,
         at: change.current.updatedAt, request: ticket
     )
+// snippet.hide
+    return plan
 }
+// snippet.show
