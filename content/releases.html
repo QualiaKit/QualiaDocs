@@ -2,13 +2,14 @@
   <h1>Releases</h1>
   <article>
     <h2>First Light · @version</h2>
-    <p>The first release candidate above the legacy version line brings the current API to Swift Package Manager. It includes a complete SwiftUI integration, optional model adapters and tools to test reaction logic without hardware.</p>
+    <p><a href="@repo/tree/@version">QualiaKit @version</a> is the first stable release of the new API. It adds SwiftUI sentiment feedback, stateful sessions and tools to test reactions without haptic hardware.</p>
     <ul>
       <li><a href="@rootguides/quick-start/">SentimentFeedback</a> reads an English paragraph and handles playback, cancellation and screen visibility.</li>
-      <li><a href="@rootexamples/">Signal and Postmark</a> show two ways to build a complete experience with the same package.</li>
+      <li>The <a href="@rootexamples/">sample archive</a> includes QualiaExample, Signal and Postmark. Only QualiaExample ships in the release tag.</li>
       <li><a href="@rootapi/">API reference</a> covers the five products, including compatibility modules.</li>
     </ul>
-    <p>Use the dependency pin in the installation guide for this candidate. Physical iPhone comfort and protected legacy model parity remain unverified. No trained narrative model is included.</p>
+    <p>The built-in analyzer uses Apple Natural Language. To use <code>QualiaCoreML</code>, supply your own model and any required tokenizer assets. The package includes no trained model.</p>
+    <p>The maintainer approved this release with two checks still open. Haptic comfort on a physical iPhone and output parity with the pinned legacy model remain unverified.</p>
     <a class="primary" href="@rootguides/installation/">Installation guide</a>
     <h2>0.1.0-dev.1</h2>
     <p>The development snapshot exposed the Core ML adapter through the root package. Keep that version pinned exactly if you need to reproduce a previous integration.</p>
