@@ -1,7 +1,8 @@
 <p>All five library products come from the same package. For most new apps, select only <code>QualiaKit</code>. It has no third-party package dependencies.</p>
 <h2 id="xcode">Install in Xcode</h2>
-<p>Open your project and choose <strong>File → Add Package Dependencies</strong>. Paste this URL, choose <strong>@requirement</strong>, enter <code>@pin</code> and select your app target.</p>
+<p>Open your project and choose <strong>File → Add Package Dependencies</strong>. Paste the URL below. Choose <strong>Up to Next Major Version</strong> starting at <code>@version</code> and add the <strong>QualiaKit</strong> product to your app target.</p>
 @snippet(URL)
+<p>See <a href="https://swiftpackageindex.com/QualiaKit/QualiaKit">Swift Package Index</a> for package details and <a href="@rootreleases/">release notes</a> for changes in @version.</p>
 <p>For a local checkout, choose <strong>Add Local</strong> and select the folder containing the root <code>Package.swift</code>. Keep the checkout in place while the project references it. The sample apps already point to that folder.</p>
 <h2 id="swiftpm">Use Package.swift</h2>
 <p>Set the Swift tools version to at least 5.9 and declare iOS 16 or macOS 13 as your minimum platform. Put this entry in the manifest’s top-level <code>dependencies</code> array.</p>

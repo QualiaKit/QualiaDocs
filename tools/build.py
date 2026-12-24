@@ -13,7 +13,7 @@ from project import PACKAGE, SITE, package_revision
 from reference import REPO, export_reference, extra_summary, load_reference, markdown, read_json
 
 OUTPUT = SITE / "dist"
-VERSION = "4.0.0-rc.1"
+VERSION = "4.0.0"
 REVISION = package_revision()
 SOURCE = f"{REPO}/blob/{REVISION}"
 ARCHIVE = f"{REPO}/archive/{REVISION}.zip"
@@ -71,15 +71,13 @@ def plain(html):
 def expand(html):
     if "@covers" in html:
         html = html.replace("@covers", template("covers"))
-    html = html.replace("@checkout", '<a href="@archive">Download the package</a> and unzip it.')
+    html = html.replace("@checkout", '<a href="@archive">Download the sample archive</a> and unzip it.')
     html = html.replace("@archive", ARCHIVE)
     if PREVIEW:
         html = re.sub(r'@example/([^"]+\.swift)"', r'@rootcode/\1/"', html)
     else:
         html = html.replace("@example", SOURCE + "/Examples")
     return (html.replace("@source", SOURCE).replace("@repo", REPO)
-            .replace("@requirement", "Commit")
-            .replace("@pin", REVISION)
             .replace("@version", VERSION).replace("@copyicon", COPY))
 
 
@@ -128,7 +126,7 @@ def code(text, label="Swift", *, example=False):
 
 def snippet(name):
     if name == "Package":
-        return code(f'.package(url: "{REPO}.git", revision: "{REVISION}")', "Package.swift")
+        return code(f'.package(url: "{REPO}.git", from: "{VERSION}")', "Package.swift")
     if name == "URL":
         return code(REPO + ".git", "Package URL")
     source = PACKAGE / "Tests/Consumer/Tests/ConsumerTests" / f"{name}.swift"

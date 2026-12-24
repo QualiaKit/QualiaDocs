@@ -45,7 +45,9 @@ PYTHON
 
 ## Update the Swift reference
 
-The [QualiaKit](QualiaKit) submodule pins the library and sample apps to one published commit. The generator uses that commit for package installation, downloads, source links and snippets from the consumer tests. A regular documentation build needs no Xcode installation.
+Set `VERSION` in [tools/build.py](tools/build.py) to the stable SwiftPM tag used in the installation guides and release notes.
+
+The [QualiaKit](QualiaKit) submodule pins the API reference, source links, consumer snippets and sample archive. Its commit includes Signal and Postmark alongside QualiaExample. When updating the tag or submodule, check that the package manifest and library sources match the release. A regular documentation build needs no Xcode installation.
 
 To document another revision, fetch the published commit in the submodule and check it out there. On a Mac with Xcode selected, run the following commands from QualiaDocs.
 
