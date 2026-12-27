@@ -1703,21 +1703,72 @@
   "SentimentFeedback": {
     "use": "Use for a single English message screen. Keep the object alive across edits and bind its lifecycle to screen visibility.",
     "examples": [
-      "FeedbackLifecycle"
+      "PreviewButton",
+      "FeedbackLifecycle",
+      "FeedbackPlayback"
     ],
     "members": {
-      "response": "Read the last result for detailed policy and playback information.",
-      "error": "Present a recovery action for setup, analysis or playback failures.",
-      "isReady": "Enable analysis only once activation has finished.",
-      "isProcessing": "Show progress while analysis is pending and avoid duplicate submissions.",
+      "state": "Switch on the current state to show progress, a completed analysis or an error. Use state.canAnalyze to enable the submit button.",
       "hapticsEnabled": "Bind to the user’s toggle. Changing it cancels pending work and clears the result without replay.",
       "supportsHaptics": "Hide unsupported physical controls while keeping text analysis available.",
-      "score": "Display valence from negative through neutral to positive. Leave the UI empty until a score arrives.",
-      "playedHaptic": "Indicates a successful command attempt. It cannot confirm what the user physically felt.",
       "init(hapticsEnabled:)": "Create once per screen and initialize from the user’s saved preference.",
       "setActive(_:)": "For UIKit, activate on visibility and deactivate on departure. Await the task when ordering matters.",
       "reset()": "Clear the result and retry active setup after an error.",
-      "analyze(_:)": "Submit one English paragraph when ready. Observe the published result or error on the main actor."
+      "analyze(_:)": "Submit one English paragraph of up to 4,000 characters. A newer submission supersedes an in-flight analysis. Read the outcome from state."
+    },
+    "memberExamples": {
+      "setActive(_:)": "FeedbackLifecycle",
+      "reset()": "FeedbackPlayback"
+    }
+  },
+  "SentimentFeedback.Analysis": {
+    "use": "Match .completed(let analysis) to display the sentiment and explain what happened to the pulse.",
+    "examples": [
+      "FeedbackPlayback",
+      "FeedbackLifecycle"
+    ],
+    "members": {
+      "score": "Read valence on a scale from 0 (negative) through 0.5 (neutral) to 1 (positive).",
+      "playback": "Check whether the renderer played a pulse, skipped it or reported an error.",
+      "response": "Inspect the observation, reaction plan and command results when you need more detail than the score provides."
+    },
+    "memberExamples": {
+      "score": "FeedbackLifecycle"
+    }
+  },
+  "SentimentFeedback.Playback": {
+    "use": "Check analysis.playback before showing a playback confirmation or offering a retry.",
+    "examples": [
+      "FeedbackPlayback"
+    ],
+    "members": {
+      "played": "At least one command ran without a reported failure. The renderer cannot confirm what the person felt.",
+      "notPlayed": "No command ran. This is expected for a near-neutral score, muted feedback or unavailable haptic hardware.",
+      "failed(_:)": "Keep the score on screen. Offer reset() to retry setup before accepting the next paragraph."
+    }
+  },
+  "SentimentFeedback.State": {
+    "use": "Use state.canAnalyze for the submit button and match the cases to distinguish progress, results and recovery actions.",
+    "examples": [
+      "PreviewButton",
+      "FeedbackPlayback",
+      "FeedbackLifecycle"
+    ],
+    "members": {
+      "inactive(previous:)": "Pause input while the screen is inactive. The associated value can retain an earlier result.",
+      "preparing(previous:)": "Wait for setup. You can show the previous analysis until the active session is ready.",
+      "ready": "Accept the first paragraph. There is no retained result to display.",
+      "analyzing": "Show a progress indicator until the current request finishes.",
+      "completed(_:)": "Read the score and check playback separately. A failed pulse still leaves a valid score.",
+      "analysisFailed(_:)": "Show the error and let the user edit the paragraph and submit again.",
+      "setupFailed(_:)": "Offer reset() to retry setup on the active screen.",
+      "cleanupFailed(_:)": "Wait for cleanup to succeed before accepting another paragraph. Call reset() to retry.",
+      "canAnalyze": "Enable input when ready, after an analysis error or after a completed result with successful or skipped playback."
+    },
+    "memberExamples": {
+      "completed(_:)": "FeedbackPlayback",
+      "inactive(previous:)": "FeedbackLifecycle",
+      "preparing(previous:)": "FeedbackLifecycle"
     }
   },
   "SentimentPulsePolicy": {

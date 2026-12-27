@@ -10,12 +10,13 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from project import PACKAGE, SITE, package_revision
+from project import ARCHIVED, PACKAGE, SITE, package_revision
 from reference import BASE, load_reference
 
+ARCHIVED_REVISION = package_revision(ARCHIVED)
 QUICK_START = PACKAGE / "Tests/Consumer/Tests/ConsumerTests/SentimentPreview.swift"
 PLACEHOLDER = re.compile(
-    r"@(?:root|source|repo|version|requirement|pin|snippet|title|nav|description|body|pageClass|moduleLinks|copyicon|covers|checkout|example)"
+    r"@(?:root|source|repo|version|requirement|pin|snippet|title|nav|description|body|pageClass|copyicon|covers|example|sampleSource|archive|samples)"
 )
 CSS_URL = re.compile(r"""url\(\s*['"]?([^'")]+)['"]?\s*\)""")
 
@@ -82,9 +83,11 @@ def check_link(source, link, pages, files):
         if source == "search.json":
             raise SystemExit(f"Search destination {link} must be local")
         if url.netloc == "github.com":
-            asset = re.fullmatch(r"/QualiaKit/QualiaKit/(?:blob|tree)/[^/]+/(.+)", unquote(url.path))
-            if asset and not (PACKAGE / asset[1]).exists():
-                raise SystemExit(f"{source} links to missing repository path {asset[1]}")
+            asset = re.fullmatch(r"/QualiaKit/QualiaKit/(?:blob|tree)/([^/]+)/(.+)", unquote(url.path))
+            if asset:
+                package = ARCHIVED if asset[1] == ARCHIVED_REVISION else PACKAGE
+                if not (package / asset[2]).exists():
+                    raise SystemExit(f"{source} links to missing repository path {asset[2]}")
         return
     target = source
     if url.path:
@@ -154,8 +157,9 @@ def check_reference(directory, pages, search, search_text):
     entries = json.loads((SITE / "data/api.json").read_text())
     descriptions = json.loads((SITE / "data/descriptions.json").read_text())
     index = pages["api/index.html"]
-    missing_descriptions = {entry["name"] for entry in entries if not entry["summary"]}
-    if descriptions.keys() != missing_descriptions:
+    required = {f'{e["module"]}.{e["name"]}' for e in entries if not e["summary"]}
+    optional = {f'{e["module"]}.{e["name"]}#{m["name"]}' for e in entries for m in e["members"] if not m["summary"]}
+    if required - descriptions.keys() or descriptions.keys() - required - optional:
         raise SystemExit("Supplemental descriptions must match the API entries with no Swift summary")
     expected = {}
     for entry in entries:
@@ -165,7 +169,7 @@ def check_reference(directory, pages, search, search_text):
             raise SystemExit(f"Duplicate or missing API page for {module}.{name}")
         if route + "index.html" not in index.targets:
             raise SystemExit(f"The API index omits {module}.{name}")
-        if not (entry["summary"] or descriptions.get(name)):
+        if not (entry["summary"] or descriptions.get(f"{module}.{name}")):
             raise SystemExit(f"Missing description for {module}.{name}")
         page = pages[route + "index.html"]
         check_declarations(page, entry)

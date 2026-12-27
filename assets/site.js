@@ -4,16 +4,6 @@ const search = dialog.querySelector('input')
 const results = dialog.querySelector('.results')
 let index
 
-function closeResources(event) {
-  const panel = document.querySelector('.resources details[open]')
-  if (!panel) return
-  const activatedLink = event.type === 'click' && event.target.closest('a')
-  if (!panel.contains(event.target) || activatedLink) panel.open = false
-}
-
-document.addEventListener('click', closeResources)
-document.addEventListener('focusin', closeResources)
-
 for (const link of document.querySelectorAll('.member > h3 > a[href^="#"]')) {
   link.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0) return
@@ -173,13 +163,6 @@ document.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault()
     openSearch()
-  }
-  if (event.key === 'Escape' && !dialog.open) {
-    const panel = document.querySelector('.resources details[open]')
-    if (panel) {
-      panel.open = false
-      panel.querySelector('summary').focus()
-    }
   }
 })
 dialog.addEventListener('keydown', (event) => {

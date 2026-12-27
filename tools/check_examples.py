@@ -23,7 +23,7 @@ def main():
     with TemporaryDirectory() as work:
         root = Path(work).resolve()
         sdk = subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--show-sdk-path"], text=True).strip()
-        target = "arm64-apple-ios16.0"
+        target = "arm64-apple-ios17.0"
         ios = compile_package(root / "ios", "--sdk", sdk, "--triple", target)
         for snippet in SNIPPETS:
             visible_swift(snippet)

@@ -68,12 +68,12 @@ def examples(revision):
     return catalog
 
 
-def documented(symbol, usage, url, revision):
+def documented(symbol, usage, url, revision, description):
     if not usage.strip():
         raise SystemExit(f"Empty guidance at {url}")
     return {
         "name": symbol["name"], "kind": symbol["kind"],
-        "usage": usage, "summary": symbol["summary"] or usage, "declaration": symbol["declaration"],
+        "usage": usage, "summary": symbol["summary"] or description or usage, "declaration": symbol["declaration"],
         "url": url, "source": f'{REPO}/blob/{revision}/{symbol["path"]}#L{symbol["line"]}',
     }
 
@@ -109,15 +109,15 @@ def load_reference(revision):
             raise SystemExit(f"Unknown member or example shortcut for {identifier}")
         used.update(selected)
         url = f"{BASE}api/{module}/{name}/"
-        symbol = documented(entry, note["use"], url, revision)
-        symbol["summary"] = entry["summary"] or descriptions[name]
+        symbol = documented(entry, note["use"], url, revision, descriptions.get(identifier))
         symbol.update(module=module, markdown=url + "index.md", examples=selected, members={})
         counts = Counter()
         for member in entry["members"]:
             title, kind = member["name"], member["kind"]
             target = f"{url}#{kind}-{counts[kind]}"
             counts[kind] += 1
-            item = documented(member, note["members"][title], target, revision)
+            item = documented(member, note["members"][title], target, revision,
+                              descriptions.get(f"{identifier}#{title}"))
             item["example"] = overrides.get(title, selected[0])
             symbol["members"][title] = item
         symbols[identifier] = symbol
