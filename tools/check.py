@@ -9,6 +9,7 @@ from functools import lru_cache
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+from zipfile import ZipFile
 
 from project import ARCHIVED, PACKAGE, SITE, package_revision
 from reference import BASE, load_reference
@@ -188,6 +189,23 @@ def check_reference(directory, pages, search, search_text):
         raise SystemExit("API search index and public declarations disagree")
 
 
+def check_samples(directory, pages):
+    download = "SampleApps.zip"
+    if download not in pages["examples/index.html"].targets:
+        raise SystemExit("The sample gallery must link to the project ZIP")
+    with ZipFile(directory / download) as archive:
+        if archive.comment != ARCHIVED_REVISION.encode():
+            raise SystemExit("The sample ZIP must come from the pinned ArchivedSamples commit")
+        for slug, app in (("signal", "Signal"), ("postmark", "Postmark"), ("qualia-example", "QualiaExample")):
+            page = pages[f"examples/{slug}/index.html"]
+            if download not in page.targets or f"assets/{slug}.webp" not in page.targets:
+                raise SystemExit(f"Missing download or screenshot on the {app} page")
+            preview = archive.read(f"QualiaKit/Examples/Previews/{slug}.webp")
+            if preview != (directory / "assets" / f"{slug}.webp").read_bytes():
+                raise SystemExit(f"The {app} screenshot differs from the sample commit")
+            archive.getinfo(f"QualiaKit/Examples/{app}/{app}.xcodeproj/project.pbxproj")
+
+
 def check(directory):
     files = {path.relative_to(directory).as_posix() for path in directory.rglob("*")
              if path.is_file() and path.stat().st_size}
@@ -224,6 +242,7 @@ def check(directory):
             if path.removesuffix("index.html") not in search:
                 raise SystemExit(f"No search result for {path}")
     check_reference(directory, pages, search, search_text)
+    check_samples(directory, pages)
     if QUICK_START.read_text().strip() not in pages["guides/quick-start/index.html"].snippets:
         raise SystemExit(f"Quick start must contain the SwiftUI screen from {QUICK_START}")
     print(f"Verified {len(pages)} pages, {len(search)} search destinations, declarations, guidance, Swift examples, Markdown, JSON and Quick start")

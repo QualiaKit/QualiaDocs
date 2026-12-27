@@ -1,6 +1,12 @@
-<p>QualiaExample puts the complete text-to-feedback path on a single screen. Use it to compare built-in sentiment analysis with your own app.</p>
+<p>Type a sentence in the speech bubble. QualiaExample scores it on the device and plays a short pulse when the tone is strong enough.</p>
+<div class="screens qualia solo">
+  <a class="phone" href="@rootassets/qualia-example.webp"><img src="@rootassets/qualia-example.webp" alt="QualiaKit’s orange mascot above an editable note about saving the last bite of birthday cake."></a>
+  <img class="prop starboard" src="@rootassets/pulse.webp" alt="">
+</div>
 <h2 id="run">Run the project</h2>
-<p><a href="@archive">Download QualiaKit @version</a> and unzip it. Open <code>Examples/QualiaExample/QualiaExample.xcodeproj</code> and run the <strong>QualiaExample</strong> scheme. Use an iOS simulator to inspect the score or a compatible iPhone to feel the pulse.</p>
+<p><a href="@samples" download>Download the sample apps</a> and unzip them. Keep the folder structure intact so Xcode can find the bundled QualiaKit 4 package. Open <code>Examples/QualiaExample/QualiaExample.xcodeproj</code> and run the <strong>QualiaExample</strong> scheme.</p>
 <h2 id="compare">Compare the results</h2>
-<p>Try a positive sentence and a negative one. Turn off haptics and repeat the same text. Analysis stays available. Reset clears the last result and retries setup if necessary.</p>
-<p>Read <a href="@example/QualiaExample/QualiaExample/ContentView.swift">ContentView.swift</a> alongside the <a href="@rootguides/quick-start/">quick start</a>. The screen reads <code>feedback.state</code> and displays the score even when playback fails.</p>
+<p>On a compatible iPhone, tap <strong>Analyze and feel</strong>. Switch haptics off and try the same text again. The button changes to <strong>Analyze tone</strong>. The reset arrow clears the result and retries setup if needed. Some simulators return no score. In that case, try the same sentence on iPhone.</p>
+<h2 id="code">Reuse the speech bubble</h2>
+<p>Open <a href="@sampleSource/QualiaExample/QualiaExample/ContentView.swift">ContentView.swift</a> to see how the text field, result and reset button share one <code>SentimentFeedback</code>. The tail is a SwiftUI path. Copy the <code>Pulse</code> image set from <code>Assets.xcassets</code> with the view, or substitute your own illustration.</p>
+<p>For the Observation API in QualiaKit @version, see the <a href="@rootguides/quick-start/">quick start</a> or the <a href="@example/QualiaExample/QualiaExample/ContentView.swift">form in the release</a>. <a href="@rootexamples/postmark/">Postmark</a> adds a collection of saved messages.</p>
