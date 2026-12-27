@@ -376,7 +376,7 @@ kbd {
 }
 .covers {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(1rem, 2vw, 2.25rem);
 }
 .cover h2 {
@@ -399,7 +399,7 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1;
   border-radius: 1.5rem;
   overflow: hidden;
   isolation: isolate;
@@ -410,9 +410,6 @@ kbd {
 }
 .postmark {
   background: #ffda7c;
-}
-.qualia {
-  background: #4258df;
 }
 .prop {
   position: absolute;
@@ -441,18 +438,11 @@ kbd {
   width: 35%;
   transform: rotate(13deg);
 }
-.qualia .starboard {
-  width: 55%;
-  right: -25%;
-  top: auto;
-  bottom: 8%;
-  transform: rotate(-28deg);
-}
 .phone {
   display: block;
   position: relative;
-  width: 51%;
-  padding: 1.1%;
+  width: 41%;
+  padding: 0.9%;
   border-radius: 16% / 7.6%;
   background: #101013;
   box-shadow:
@@ -487,10 +477,6 @@ article .phone {
   width: 28%;
   padding: 0.62%;
   cursor: zoom-in;
-}
-article .solo .starboard {
-  width: 38%;
-  right: -6%;
 }
 @media (prefers-reduced-motion: no-preference) {
   .phone, .prop {
@@ -1049,8 +1035,6 @@ dialog button {
   article .screens {
     aspect-ratio: auto;
     padding-block: 1.5rem;
-  }
-  article .screens:not(.solo) {
     justify-content: flex-start;
     gap: 7%;
     overflow-x: auto;
@@ -1062,9 +1046,8 @@ dialog button {
     flex-shrink: 0;
     scroll-snap-align: center;
   }
-  article .screens:not(.solo) .phone:first-child { margin-left: 9%; }
-  article .screens:not(.solo) .phone:last-child { margin-right: 9%; }
-  article .solo .starboard { right: -14%; }
+  article .screens .phone:first-child { margin-left: 9%; }
+  article .screens .phone:last-child { margin-right: 9%; }
   .install {
     display: none;
   }
