@@ -47,7 +47,7 @@ PYTHON
 
 Set `VERSION` in [tools/build.py](tools/build.py) to the stable SwiftPM tag used in the installation guides and release notes.
 
-The [QualiaKit](QualiaKit) submodule pins the API reference, source links, consumer snippets and the Quick start form to the release. [ArchivedSamples](ArchivedSamples) pins the three illustrated projects in the sample gallery and the QualiaKit 4 sources they use. Update this pin and the matching simulator screenshots together. Both checkouts contain a QualiaExample project, so the offline preview uses separate paths for their source pages. When updating the tag or submodule, check that the package manifest and library sources match the release. A regular documentation build needs no Xcode installation.
+The [QualiaKit](QualiaKit) submodule pins the API reference, source links and consumer snippets to the release. [ArchivedSamples](ArchivedSamples) pins Signal and Postmark. Update the sample pin and matching simulator screenshots together. The checker compares the package manifests and library sources inside the download with the documented release. A regular documentation build needs no Xcode installation.
 
 To document another revision, fetch the published commit in the submodule and check it out there. On a Mac with Xcode selected, run the following commands from QualiaDocs.
 
@@ -78,6 +78,6 @@ Run `python3 tools/check_examples.py` with Xcode to compile each complete file s
 
 ## Credits
 
-The screenshots come from the iPhone 17 Pro and iPhone 17 simulators on iOS 26.5. See the [photography credits](https://github.com/QualiaKit/QualiaKit/blob/cd12c359fe60097d7e4da5095f92d72a1dd00e45/Examples/README.md#photography) for the images in Signal and Postmark. The browser visualizes haptic cues. Physical playback requires a compatible iPhone.
+The screenshots come from an iPhone 17 Pro simulator on iOS 26.5. See the [photography credits](https://github.com/QualiaKit/QualiaKit/blob/51b7900fc44fccefecfaa596185c1682ea2be468/Examples/README.md#photography) for the images in Signal and Postmark. The browser visualizes haptic cues. Physical playback requires a compatible iPhone.
 
 [MIT license](LICENSE) · [Original QualiaKit license](LICENSE-QualiaKit)

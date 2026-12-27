@@ -48,7 +48,7 @@ GUIDES = {
     },
 }
 EXAMPLES = {"Sample apps": {
-    "signal": "Signal", "postmark": "Postmark", "qualia-example": "QualiaExample",
+    "signal": "Signal", "postmark": "Postmark",
 }}
 MODULES = {
     "QualiaKit": "Text feedback, SwiftUI, sessions and haptics",
@@ -71,15 +71,13 @@ def plain(html):
 def expand(html):
     if "@covers" in html:
         html = html.replace("@covers", template("covers"))
-    html = html.replace("@samples", "@rootSampleApps.zip")
+    html = html.replace("@samples", f"@rootSampleApps.zip?v={SAMPLE_REVISION[:12]}")
     if PREVIEW:
         html = html.replace("@archive", "@rootQualiaKit.zip")
         html = re.sub(r'@sampleSource/([^"]+\.swift)"', r'@rootcode/\1/"', html)
-        html = re.sub(r'@example/([^"]+\.swift)"', r'@rootrelease-code/\1/"', html)
     else:
         html = html.replace("@sampleSource", f"{REPO}/blob/{SAMPLE_REVISION}/Examples")
         html = html.replace("@archive", f"{REPO}/archive/{REVISION}.zip")
-        html = html.replace("@example", SOURCE + "/Examples")
     return (html.replace("@source", SOURCE).replace("@repo", REPO)
             .replace("@version", VERSION).replace("@copyicon", COPY))
 
@@ -350,10 +348,11 @@ def archive(package, revision, filename, paths):
     ], cwd=package, check=True)
 
 
-def preview_sources(package, route, apps):
+def preview_sources(apps):
+    examples = ARCHIVED / "Examples"
     for app in apps:
-        for source in (package / "Examples" / app).glob("*/*.swift"):
-            page(f'{route}/{source.relative_to(package / "Examples")}', source.name,
+        for source in (examples / app).glob("*/*.swift"):
+            page(f'code/{source.relative_to(examples)}', source.name,
                  f'<div class="listing"><h1>{source.name}</h1>{code(source.read_text())}</div>')
 
 
@@ -364,18 +363,18 @@ def build():
     shutil.copytree(SITE / "assets", OUTPUT / "assets")
     apps = EXAMPLES["Sample apps"].values()
     archive(ARCHIVED, SAMPLE_REVISION, "SampleApps.zip", [
-        "Package.swift", "LICENSE", "Sources", "Packages/QualiaCoreML/Sources",
+        "Package.swift", "LICENSE", "Sources", "Packages/QualiaCoreML/Package.swift",
+        "Packages/QualiaCoreML/Sources",
         "Packages/QualiaCoreML/Tests", "Tests/QualiaKitTests", "Examples/Package.swift",
         "Examples/README.md", "Examples/Previews", "Examples/Tests", *(f"Examples/{app}" for app in apps),
     ])
     if PREVIEW:
-        archive(PACKAGE, REVISION, "QualiaKit.zip", [
+        archive(ARCHIVED, SAMPLE_REVISION, "QualiaKit.zip", [
             "Package.swift", "Sources", "Packages", "Tests", "Models", "LICENSE", "README.md",
             "CHANGELOG.md", "Tools", "CONTRIBUTING.md", "SUPPORT.md", "SECURITY.md",
-            "CODE_OF_CONDUCT.md", "GOVERNANCE.md", "Examples/QualiaExample",
+            "CODE_OF_CONDUCT.md", "GOVERNANCE.md", "Examples",
         ])
-        preview_sources(PACKAGE, "release-code", ["QualiaExample"])
-        preview_sources(ARCHIVED, "code", apps)
+        preview_sources(apps)
     page("", "Developer documentation", template("home"),
          description="Add haptic feedback to Swift apps with QualiaKit. Get started with Swift Package Manager, integration guides and the API reference.")
     for group, sections in [("guides", GUIDES), ("examples", EXAMPLES)]:
@@ -383,7 +382,7 @@ def build():
             for slug, title in entries.items():
                 article(group, sections, slug, title, section)
     page("examples", "Sample apps", template("examples"), "Examples",
-         description="Browse Signal, Postmark and QualiaExample. Download the three SwiftUI apps with their artwork and the QualiaKit 4 package they use.")
+         description="Download Signal and Postmark, two SwiftUI apps for iOS 17 and later, with their artwork and QualiaKit @version.")
     page("releases", "Releases", template("releases"), "Releases")
     api()
     (OUTPUT / "search.json").write_text(json.dumps(SEARCH, ensure_ascii=False))

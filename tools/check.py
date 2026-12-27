@@ -4,6 +4,7 @@ import argparse
 import json
 import posixpath
 import re
+import subprocess
 from collections import Counter
 from functools import lru_cache
 from html.parser import HTMLParser
@@ -17,7 +18,7 @@ from reference import BASE, load_reference
 ARCHIVED_REVISION = package_revision(ARCHIVED)
 QUICK_START = PACKAGE / "Tests/Consumer/Tests/ConsumerTests/SentimentPreview.swift"
 PLACEHOLDER = re.compile(
-    r"@(?:root|source|repo|version|requirement|pin|snippet|title|nav|description|body|pageClass|copyicon|covers|example|sampleSource|archive|samples)"
+    r"@(?:root|source|repo|version|requirement|pin|snippet|title|nav|description|body|pageClass|copyicon|covers|sampleSource|archive|samples)"
 )
 CSS_URL = re.compile(r"""url\(\s*['"]?([^'")]+)['"]?\s*\)""")
 
@@ -196,14 +197,27 @@ def check_samples(directory, pages):
     with ZipFile(directory / download) as archive:
         if archive.comment != ARCHIVED_REVISION.encode():
             raise SystemExit("The sample ZIP must come from the pinned ArchivedSamples commit")
-        for slug, app in (("signal", "Signal"), ("postmark", "Postmark"), ("qualia-example", "QualiaExample")):
+        # Match the entire library shipped to readers against the release behind the API pages.
+        paths = ("Package.swift", "Sources/", "Packages/QualiaCoreML/Package.swift", "Packages/QualiaCoreML/Sources/")
+        files = subprocess.check_output(["git", "ls-files", "-z", "--", *paths], cwd=PACKAGE, text=True)
+        expected = set(files.rstrip("\0").split("\0"))
+        bundled = {entry.filename.removeprefix("QualiaKit/") for entry in archive.infolist() if not entry.is_dir()}
+        if {path for path in bundled if path.startswith(paths)} != expected:
+            raise SystemExit("The sample ZIP and documented release have different package files")
+        for path in sorted(expected):
+            if archive.read(f"QualiaKit/{path}") != (PACKAGE / path).read_bytes():
+                raise SystemExit(f"The bundled package differs from the documented release at {path}")
+        apps = {"signal": "Signal", "postmark": "Postmark"}
+        projects = {path for path in archive.namelist() if path.endswith(".xcodeproj/project.pbxproj")}
+        if projects != {f"QualiaKit/Examples/{app}/{app}.xcodeproj/project.pbxproj" for app in apps.values()}:
+            raise SystemExit("The sample ZIP must contain exactly the projects in the gallery")
+        for slug, app in apps.items():
             page = pages[f"examples/{slug}/index.html"]
             if download not in page.targets or f"assets/{slug}.webp" not in page.targets:
                 raise SystemExit(f"Missing download or screenshot on the {app} page")
             preview = archive.read(f"QualiaKit/Examples/Previews/{slug}.webp")
             if preview != (directory / "assets" / f"{slug}.webp").read_bytes():
                 raise SystemExit(f"The {app} screenshot differs from the sample commit")
-            archive.getinfo(f"QualiaKit/Examples/{app}/{app}.xcodeproj/project.pbxproj")
 
 
 def check(directory):
