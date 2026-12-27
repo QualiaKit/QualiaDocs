@@ -4,7 +4,7 @@ import SwiftUI
 
 @MainActor
 struct ToneCheck: View {
-    @StateObject private var feedback = SentimentFeedback()
+    @State private var feedback = SentimentFeedback()
     @State private var draft = "I’m so glad you came."
 
     var body: some View {
@@ -14,10 +14,19 @@ struct ToneCheck: View {
             Button("Check tone") {
                 Task { await feedback.analyze(draft) }
             }
-            .disabled(!feedback.isReady || feedback.isProcessing || draft.isEmpty)
+            .disabled(!feedback.state.canAnalyze || draft.isEmpty)
 
-            if let score = feedback.score {
-                Text(score.formatted())
+            switch feedback.state {
+            case .inactive, .ready: EmptyView()
+            case .preparing, .analyzing: ProgressView()
+            case .completed(let analysis):
+                Text(analysis.score.formatted())
+                if case .failed = analysis.playback {
+                    Button("Retry setup") { feedback.reset() }
+                }
+            case .analysisFailed: Text("Check the text and try again.")
+            case .setupFailed, .cleanupFailed:
+                Button("Retry setup") { feedback.reset() }
             }
         }
         .sentimentFeedback(feedback)

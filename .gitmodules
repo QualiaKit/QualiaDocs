@@ -2,3 +2,7 @@
 	path = QualiaKit
 	url = https://github.com/QualiaKit/QualiaKit.git
 	shallow = true
+[submodule "ArchivedSamples"]
+	path = ArchivedSamples
+	url = https://github.com/QualiaKit/QualiaKit.git
+	shallow = true

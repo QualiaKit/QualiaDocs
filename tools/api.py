@@ -19,7 +19,7 @@ def build_graphs(directory):
     sdk = subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--show-sdk-path"], text=True).strip()
     subprocess.run([
         "swift", "build", "--scratch-path", directory,
-        "--sdk", sdk, "--triple", "arm64-apple-ios16.0",
+        "--sdk", sdk, "--triple", "arm64-apple-ios17.0",
         "-Xswiftc", "-emit-symbol-graph",
         "-Xswiftc", "-emit-symbol-graph-dir", "-Xswiftc", directory,
         "-Xswiftc", "-symbol-graph-skip-synthesized-members",
@@ -79,8 +79,10 @@ def describe(symbol):
     kind = symbol["kind"]["identifier"].split(".")[-1]
     declaration = signature(symbol["declarationFragments"])
     if kind in {"struct", "class", "enum", "protocol"} and "{" in source:
-        isolation = "@MainActor " if declaration.startswith("@MainActor ") else ""
-        declaration = isolation + source.split("{", 1)[0].strip().removeprefix("public ")
+        attributes = "@MainActor " if declaration.startswith("@MainActor ") else ""
+        if index and source_lines(path)[index - 1].strip() == "@Observable":
+            attributes += "@Observable "
+        declaration = attributes + source.split("{", 1)[0].strip().removeprefix("public ")
         if declaration.startswith("actor "):
             kind = "actor"
     if "private(set)" in source:

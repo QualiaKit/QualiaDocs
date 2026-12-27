@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>@title · QualiaKit</title>
   <meta name="description" content="@description">
-  <link rel="stylesheet" href="@rootassets/site.css?v=7">
-  <script defer src="@rootassets/site.js?v=6"></script>
+  <link rel="stylesheet" href="@rootassets/site.css?v=8">
+  <script defer src="@rootassets/site.js?v=7"></script>
 </head>
 <body class="@pageClass">
   <a class="skip" href="#content">Skip to content</a>
@@ -22,28 +22,15 @@
         <a class="install" href="@rootguides/installation/">Install</a>
         <a class="github" href="@repo">GitHub</a>
       </div>
-      <nav class="resources" aria-label="Resources">
-        <details name="resources">
-          <summary>Help</summary>
-          <div>
-            <a href="@rootguides/errors/">Troubleshooting</a>
-            <a href="@rootguides/migration/">Migration</a>
-            <a href="@rootguides/accessibility/">Privacy and accessibility</a>
-            <a href="@source/SUPPORT.md">Support</a>
-          </div>
-        </details>
-        <details name="resources">
-          <summary>Swift modules</summary>
-          <div>@moduleLinks</div>
-        </details>
-      </nav>
     </div>
   </header>
   <main id="content">@body</main>
   <footer>
     <div class="wrap footer">
       <a class="brand" href="@root">QualiaKit</a>
-      <a href="@rootreleases/">First Light · @version</a>
+      <a href="@rootreleases/">Version @version</a>
+      <a href="@rootguides/errors/">Troubleshooting</a>
+      <a href="@rootguides/accessibility/">Privacy and accessibility</a>
       <a href="@source/LICENSE">MIT license</a>
       <a href="@source/CONTRIBUTING.md">Contribute</a>
       <a href="@source/SUPPORT.md">Support</a>

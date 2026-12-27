@@ -20,7 +20,7 @@ Open [the local site](http://127.0.0.1:4371/). Use **⌘ K** or **Ctrl K** to se
 
 - Edit guides in [content](content) and styles or interactions in [assets](assets). Navigation and guide ordering live in [tools/build.py](tools/build.py).
 - Run `python3 tools/build.py` and `python3 tools/check.py` after edits. The checker verifies internal links, assets, search destinations, Swift declarations, source locations and the Quick start screen.
-- For an offline copy, run `python3 tools/build.py --preview`. It includes a Swift package ZIP and local copies of the sample source pages. Each build replaces `dist/`.
+- For an offline copy, run `python3 tools/build.py --preview`. It includes separate ZIPs for the release and the archived apps, plus local copies of the sample source pages. Each build replaces `dist/`.
 - [GitHub Actions](https://github.com/QualiaKit/QualiaDocs/actions/workflows/pages.yml) builds and checks pull requests. A successful build on `main` publishes only `dist/` to GitHub Pages.
 
 ## Read the API from a tool
@@ -47,7 +47,7 @@ PYTHON
 
 Set `VERSION` in [tools/build.py](tools/build.py) to the stable SwiftPM tag used in the installation guides and release notes.
 
-The [QualiaKit](QualiaKit) submodule pins the API reference, source links, consumer snippets and sample archive. Its commit includes Signal and Postmark alongside QualiaExample. When updating the tag or submodule, check that the package manifest and library sources match the release. A regular documentation build needs no Xcode installation.
+The [QualiaKit](QualiaKit) submodule pins the API reference, source links, consumer snippets and QualiaExample to the release. [ArchivedSamples](ArchivedSamples) keeps Signal and Postmark with the QualiaKit 4 sources they use. When updating the tag or submodule, check that the package manifest and library sources match the release. A regular documentation build needs no Xcode installation.
 
 To document another revision, fetch the published commit in the submodule and check it out there. On a Mac with Xcode selected, run the following commands from QualiaDocs.
 
@@ -59,7 +59,7 @@ python3 tools/build.py
 python3 tools/check.py
 ```
 
-Review [data/api.json](data/api.json) and update [data/descriptions.json](data/descriptions.json) for types without Swift documentation. Commit the new submodule pointer and reference data together. The current snapshot uses Xcode 27.3. Compiler versions can format signatures differently.
+Review [data/api.json](data/api.json) and update [data/descriptions.json](data/descriptions.json) for types without Swift documentation. Use module-qualified keys such as `QualiaKit.HapticEvent` and add `#member` for optional member summaries. Commit the new submodule pointer and reference data together. The current snapshot uses Xcode 27.3. Compiler versions can format signatures differently.
 
 Write the decision a developer needs to make in [data/guidance](data/guidance). Each type needs a `use` paragraph, one or more example IDs and guidance for every member. Each workflow appears once per type, beside the member list on desktop and in an expandable section on smaller screens. For types with multiple workflows, give each example a short `tab` label. The JSON export uses the first example as the default member lookup. Use `memberExamples` to point a member to a different workflow.
 

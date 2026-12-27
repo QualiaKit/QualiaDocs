@@ -7,9 +7,10 @@ func checkTone(_ draft: String) async -> Float? {
     let feedback = SentimentFeedback()
     await feedback.setActive(true).value
     await feedback.analyze(draft)
-    let score = feedback.score
+    let result = feedback.state
     await feedback.setActive(false).value
+    guard case .completed(let analysis) = result else { return nil }
+    return analysis.score
 // snippet.hide
-    return score
 }
 // snippet.show

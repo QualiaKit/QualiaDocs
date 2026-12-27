@@ -108,7 +108,7 @@
   "PreviewButton": {
     "tab": "Button",
     "title": "Check a draft on demand",
-    "outcome": "Keep `feedback` as a `@StateObject` initialized with `SentimentFeedback()`. The modifier activates it while the view is visible. A score of 0.5 is neutral."
+    "outcome": "Store the observable feedback object in SwiftUI with `@State private var feedback = SentimentFeedback()`. The modifier manages activation. The button stays disabled while setup or analysis is in progress."
   },
   "ReadPassage": {
     "tab": "Passage",
@@ -354,11 +354,17 @@
     "outcome": "Submitting the same accepted input ID again produces no new response here. Other session errors propagate."
   },
   "FeedbackLifecycle": {
+    "tab": "Lifecycle",
     "title": "Read the score before leaving a screen",
-    "outcome": "Activate feedback before analyzing the draft. Save the optional score before deactivating. In SwiftUI, the view modifier manages activation for you."
+    "outcome": "Capture the state before deactivation. A completed analysis provides a score even if playback failed. In SwiftUI, the view modifier manages activation for you."
   },
   "GateConditions": {
     "title": "Check the release gate",
     "outcome": "An open gate with all four conditions resolved passes this check. The runtime validates the rest of the manifest when loading the model."
+  },
+  "FeedbackPlayback": {
+    "tab": "Playback",
+    "title": "Show the score even when playback fails",
+    "outcome": "The score stays visible for all three playback outcomes. A failed pulse disables further analysis until setup succeeds again. Reset clears the result and retries setup on an active screen."
   }
 }

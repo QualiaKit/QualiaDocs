@@ -9,14 +9,14 @@ from collections import defaultdict
 from html import escape, unescape
 from pathlib import Path
 
-from project import PACKAGE, SITE, package_revision
+from project import ARCHIVED, PACKAGE, SITE, package_revision
 from reference import REPO, export_reference, extra_summary, load_reference, markdown, read_json
 
 OUTPUT = SITE / "dist"
-VERSION = "4.0.0"
+VERSION = "5.0.0"
 REVISION = package_revision()
 SOURCE = f"{REPO}/blob/{REVISION}"
-ARCHIVE = f"{REPO}/archive/{REVISION}.zip"
+SAMPLE_REVISION = package_revision(ARCHIVED)
 PREVIEW = False
 COPY = '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4q-1 0-1-2V5q0-2 2-2h9q2 0 2 2v1"/></svg>'
 NAV = {
@@ -71,11 +71,13 @@ def plain(html):
 def expand(html):
     if "@covers" in html:
         html = html.replace("@covers", template("covers"))
-    html = html.replace("@checkout", '<a href="@archive">Download the sample archive</a> and unzip it.')
-    html = html.replace("@archive", ARCHIVE)
     if PREVIEW:
-        html = re.sub(r'@example/([^"]+\.swift)"', r'@rootcode/\1/"', html)
+        html = html.replace("@archive", "@rootQualiaKit.zip").replace("@samples", "@rootArchivedSamples.zip")
+        html = re.sub(r'@(?:example|sampleSource)/([^"]+\.swift)"', r'@rootcode/\1/"', html)
     else:
+        html = html.replace("@sampleSource", f"{REPO}/blob/{SAMPLE_REVISION}/Examples")
+        html = html.replace("@archive", f"{REPO}/archive/{REVISION}.zip")
+        html = html.replace("@samples", f"{REPO}/archive/{SAMPLE_REVISION}.zip")
         html = html.replace("@example", SOURCE + "/Examples")
     return (html.replace("@source", SOURCE).replace("@repo", REPO)
             .replace("@version", VERSION).replace("@copyicon", COPY))
@@ -90,8 +92,6 @@ def page(path, title, body, category="", description=""):
     if category:
         SEARCH.append([title, category, path + "/", plain(body)[:3200]])
     html = template("layout").replace("@title", escape(title)).replace("@nav", nav)
-    modules = "".join(f'<a href="@rootapi/#{name}">{name}</a>' for name in MODULES)
-    html = html.replace("@moduleLinks", modules)
     html = html.replace("@pageClass", "docs" if path else "home")
     html = html.replace("@description", escape(description or plain(body)[:155]))
     html = expand(html.replace("@body", body))
@@ -108,7 +108,7 @@ def swift_line(line):
 
 def code(text, label="Swift", *, example=False):
     marker = " data-example" if example else ""
-    tokens = r'("[^"\n]*"|\b(?:try|catch|do|let|var|private|public|func|struct|class|enum|throws|throw|init|if|else|guard|return|in|import|some|case|static|async|await|true|false|nil|actor|typealias|protocol|extension)\b|\b[A-Z]\w*\b)'
+    tokens = r'("[^"\n]*"|\b(?:try|catch|do|let|var|private|public|func|struct|class|enum|switch|throws|throw|init|if|else|guard|return|in|import|some|case|static|async|await|true|false|nil|actor|typealias|protocol|extension)\b|\b[A-Z]\w*\b)'
     chunks = re.split(tokens, text.strip())
     for i, chunk in enumerate(chunks):
         value = escape(chunk, quote=False)
@@ -117,6 +117,9 @@ def code(text, label="Swift", *, example=False):
             value = f'<span class="{role}">{value}</span>'
         chunks[i] = value
     highlighted = "".join(chunks)
+    if label == "Package URL":
+        highlighted = escape(text).replace("github.com/", "github.com/<wbr>")
+        marker = ' class="package-url"'
     if example:
         label += f' <span>{len(text.strip().splitlines())} lines</span>'
         highlighted = "\n".join(swift_line(line) for line in highlighted.splitlines())
@@ -339,17 +342,19 @@ def api():
     export_reference(OUTPUT, data)
 
 
-def preview_package():
+def preview_package(package, revision, apps):
     subprocess.run([
-        "git", "archive", "--format=zip", "--prefix=QualiaKit/",
-        "--output", OUTPUT / "QualiaKit.zip", REVISION,
-        "Package.swift", "Sources", "Packages", "Examples", "Tests", "Models",
-        "LICENSE", "README.md", "CHANGELOG.md", "QualiaKeywords.plist",
+        "git", "archive", "--format=zip", f"--prefix={package.name}/",
+        "--output", OUTPUT / f"{package.name}.zip", revision,
+        "Package.swift", "Sources", "Packages", "Tests", "Models",
+        "LICENSE", "README.md", "CHANGELOG.md", "Tools" if package == PACKAGE else "QualiaKeywords.plist",
         "CONTRIBUTING.md", "SUPPORT.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "GOVERNANCE.md",
-    ], cwd=PACKAGE, check=True)
-    for source in (PACKAGE / "Examples").glob("*/*/*.swift"):
-        page(f'code/{source.relative_to(PACKAGE / "Examples")}', source.name,
-             f'<div class="listing"><h1>{source.name}</h1>{code(source.read_text())}</div>')
+        *(f"Examples/{app}" for app in apps),
+    ], cwd=package, check=True)
+    for app in apps:
+        for source in (package / "Examples" / app).glob("*/*.swift"):
+            page(f'code/{source.relative_to(package / "Examples")}', source.name,
+                 f'<div class="listing"><h1>{source.name}</h1>{code(source.read_text())}</div>')
 
 
 def build():
@@ -358,7 +363,8 @@ def build():
         shutil.rmtree(OUTPUT)
     shutil.copytree(SITE / "assets", OUTPUT / "assets")
     if PREVIEW:
-        preview_package()
+        preview_package(PACKAGE, REVISION, ["QualiaExample"])
+        preview_package(ARCHIVED, SAMPLE_REVISION, ["Signal", "Postmark"])
     page("", "Developer documentation", template("home"),
          description="Add haptic feedback to Swift apps with QualiaKit. Get started with Swift Package Manager, integration guides and the API reference.")
     for group, sections in [("guides", GUIDES), ("examples", EXAMPLES)]:
@@ -376,6 +382,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview", action="store_true", help="Bundle the package and Swift examples for offline use")
     PREVIEW = parser.parse_args().preview
-    if PREVIEW:
-        ARCHIVE = "@rootQualiaKit.zip"
     build()
