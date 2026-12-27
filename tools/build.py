@@ -71,13 +71,14 @@ def plain(html):
 def expand(html):
     if "@covers" in html:
         html = html.replace("@covers", template("covers"))
+    html = html.replace("@samples", "@rootSampleApps.zip")
     if PREVIEW:
-        html = html.replace("@archive", "@rootQualiaKit.zip").replace("@samples", "@rootArchivedSamples.zip")
-        html = re.sub(r'@(?:example|sampleSource)/([^"]+\.swift)"', r'@rootcode/\1/"', html)
+        html = html.replace("@archive", "@rootQualiaKit.zip")
+        html = re.sub(r'@sampleSource/([^"]+\.swift)"', r'@rootcode/\1/"', html)
+        html = re.sub(r'@example/([^"]+\.swift)"', r'@rootrelease-code/\1/"', html)
     else:
         html = html.replace("@sampleSource", f"{REPO}/blob/{SAMPLE_REVISION}/Examples")
         html = html.replace("@archive", f"{REPO}/archive/{REVISION}.zip")
-        html = html.replace("@samples", f"{REPO}/archive/{SAMPLE_REVISION}.zip")
         html = html.replace("@example", SOURCE + "/Examples")
     return (html.replace("@source", SOURCE).replace("@repo", REPO)
             .replace("@version", VERSION).replace("@copyicon", COPY))
@@ -342,18 +343,17 @@ def api():
     export_reference(OUTPUT, data)
 
 
-def preview_package(package, revision, apps):
+def archive(package, revision, filename, paths):
     subprocess.run([
-        "git", "archive", "--format=zip", f"--prefix={package.name}/",
-        "--output", OUTPUT / f"{package.name}.zip", revision,
-        "Package.swift", "Sources", "Packages", "Tests", "Models",
-        "LICENSE", "README.md", "CHANGELOG.md", "Tools" if package == PACKAGE else "QualiaKeywords.plist",
-        "CONTRIBUTING.md", "SUPPORT.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "GOVERNANCE.md",
-        *(f"Examples/{app}" for app in apps),
+        "git", "archive", "--format=zip", "--prefix=QualiaKit/",
+        "--output", OUTPUT / filename, revision, *paths,
     ], cwd=package, check=True)
+
+
+def preview_sources(package, route, apps):
     for app in apps:
         for source in (package / "Examples" / app).glob("*/*.swift"):
-            page(f'code/{source.relative_to(package / "Examples")}', source.name,
+            page(f'{route}/{source.relative_to(package / "Examples")}', source.name,
                  f'<div class="listing"><h1>{source.name}</h1>{code(source.read_text())}</div>')
 
 
@@ -362,16 +362,28 @@ def build():
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
     shutil.copytree(SITE / "assets", OUTPUT / "assets")
+    apps = EXAMPLES["Sample apps"].values()
+    archive(ARCHIVED, SAMPLE_REVISION, "SampleApps.zip", [
+        "Package.swift", "LICENSE", "Sources", "Packages/QualiaCoreML/Sources",
+        "Packages/QualiaCoreML/Tests", "Tests/QualiaKitTests", "Examples/Package.swift",
+        "Examples/README.md", "Examples/Previews", "Examples/Tests", *(f"Examples/{app}" for app in apps),
+    ])
     if PREVIEW:
-        preview_package(PACKAGE, REVISION, ["QualiaExample"])
-        preview_package(ARCHIVED, SAMPLE_REVISION, ["Signal", "Postmark"])
+        archive(PACKAGE, REVISION, "QualiaKit.zip", [
+            "Package.swift", "Sources", "Packages", "Tests", "Models", "LICENSE", "README.md",
+            "CHANGELOG.md", "Tools", "CONTRIBUTING.md", "SUPPORT.md", "SECURITY.md",
+            "CODE_OF_CONDUCT.md", "GOVERNANCE.md", "Examples/QualiaExample",
+        ])
+        preview_sources(PACKAGE, "release-code", ["QualiaExample"])
+        preview_sources(ARCHIVED, "code", apps)
     page("", "Developer documentation", template("home"),
          description="Add haptic feedback to Swift apps with QualiaKit. Get started with Swift Package Manager, integration guides and the API reference.")
     for group, sections in [("guides", GUIDES), ("examples", EXAMPLES)]:
         for section, entries in sections.items():
             for slug, title in entries.items():
                 article(group, sections, slug, title, section)
-    page("examples", "Sample apps", template("examples"), "Examples")
+    page("examples", "Sample apps", template("examples"), "Examples",
+         description="Browse Signal, Postmark and QualiaExample. Download the three SwiftUI apps with their artwork and the QualiaKit 4 package they use.")
     page("releases", "Releases", template("releases"), "Releases")
     api()
     (OUTPUT / "search.json").write_text(json.dumps(SEARCH, ensure_ascii=False))

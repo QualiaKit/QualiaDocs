@@ -1,19 +1,20 @@
 <p>It’s 23:56 on Gull Rock. Someone on the radio wants you to turn off the lighthouse at midnight. You recognize the voice.</p>
 <div class="screens signal">
-  <a class="phone" href="@rootassets/signal.webp?v=2"><img src="@rootassets/signal.webp?v=2" alt="The night watch. The 23:56 transmission beneath a lighthouse in heavy seas."></a>
-  <a class="phone" href="@rootassets/tern.webp?v=2"><img src="@rootassets/tern.webp?v=2" alt="Little Tern. Waves break over a reef while the caller asks you to check the log."></a>
-  <a class="phone" href="@rootassets/trawler.webp?v=2"><img src="@rootassets/trawler.webp?v=2" alt="A second light. A wave hits the breakwater as you choose the next transmission."></a>
+  <a class="phone" href="@rootassets/signal.webp?v=3"><img src="@rootassets/signal.webp?v=3" alt="The night watch. An eye in the lighthouse watches over the first two radio replies."></a>
+  <a class="phone" href="@rootassets/tern.webp?v=3"><img src="@rootassets/tern.webp?v=3" alt="Little Tern. A tern carries a red envelope as the caller asks you to check the log."></a>
+  <a class="phone" href="@rootassets/trawler.webp?v=3"><img src="@rootassets/trawler.webp?v=3" alt="A second light. A trawler rides a blue wave as you choose the next transmission."></a>
 </div>
+<p>Open <a href="@sampleSource/Signal/Signal/Receiver.swift">Receiver.swift</a> for the cover layout. The illustration changes with your reply. The wave below it grows taller as suspense builds.</p>
 <h2 id="run">Take the night watch</h2>
-<p>This sample uses QualiaKit 4. <a href="@samples">Download the archived project</a> and unzip it with its bundled package. Open <code>Examples/Signal/Signal.xcodeproj</code> and run the <strong>Signal</strong> scheme in Xcode. Choose <strong>Ask for her call sign</strong>, then follow the logbook. Replay and sweep the bay instead. Eight paths lead to four endings. The log tracks discoveries during this session.</p>
+<p><a href="@samples" download>Download the sample apps</a> and unzip them. Keep the folder structure intact so Xcode can find the bundled QualiaKit 4 package. Open <code>Examples/Signal/Signal.xcodeproj</code> and run the <strong>Signal</strong> scheme in Xcode. Choose <strong>Ask for her call sign</strong>, then follow the logbook. Replay and sweep the bay instead. Eight paths lead to four endings. The log tracks discoveries during this session.</p>
 <h2 id="beats">How one choice becomes a pulse</h2>
 <p>Switch between the three scenes to compare their suspense scores. This preview checks each scene on its own against the 0.60 heartbeat threshold. On iPhone the time between choices and the previous scene also matter.</p>
 <script defer src="@rootassets/scenes.js?v=1"></script>
 <div class="receiver" role="group" aria-label="Compare suspense in three scenes from Signal" hidden>
   <div class="seascape" aria-hidden="true">
-    <img src="@rootassets/undertow.webp" alt="" loading="lazy" class="selected">
-    <img src="@rootassets/breakwater.webp" alt="" fetchpriority="low">
-    <img src="@rootassets/lighthouse.webp" alt="" fetchpriority="low">
+    <img src="@rootassets/sea-tern.webp" alt="" loading="lazy" class="selected">
+    <img src="@rootassets/sea-trawler.webp" alt="" fetchpriority="low">
+    <img src="@rootassets/sea-beacon.webp" alt="" fetchpriority="low">
   </div>
   <div class="controls">
     <blockquote id="excerpt"></blockquote>
@@ -35,6 +36,6 @@
 <li><a href="@sampleSource/Signal/Signal/Transmission.swift">Transmission.swift</a> defines every passage, score and reply.</li>
 <li><a href="@sampleSource/Signal/Signal/TransmissionAnalyzer.swift">TransmissionAnalyzer.swift</a> constructs observations and selects the reaction policy.</li>
 <li><a href="@sampleSource/Signal/Signal/Radio.swift">Radio.swift</a> orders inputs, pauses playback and resets the story for replay.</li>
-<li><a href="@sampleSource/Signal/Signal/Receiver.swift">Receiver.swift</a> changes the seascape and draws the waveform from the current suspense value.</li>
+<li><a href="@sampleSource/Signal/Signal/StationLog.swift">StationLog.swift</a> pairs each transmission with a photograph and tracks the endings you’ve found.</li>
 </ul>
-<p>Photos by <a href="https://unsplash.com/photos/lighthouse-standing-in-stormy-ocean-waves-under-cloudy-sky--TsFTXQ4OGY">Thanh Nguyen</a>, <a href="https://unsplash.com/photos/ocean-waves-crashing-against-dark-rocks-naVr1Z6xM3E">Iain</a> and <a href="https://unsplash.com/photos/big-waves-crashing-on-lighthouse-during-daytime-cWQDPiVe5yo">Marcus Woodbridge</a> on Unsplash.</p>
+<p>Station log photos by <a href="https://unsplash.com/photos/lighthouse-standing-in-stormy-ocean-waves-under-cloudy-sky--TsFTXQ4OGY">Thanh Nguyen</a>, <a href="https://unsplash.com/photos/ocean-waves-crashing-against-dark-rocks-naVr1Z6xM3E">Iain</a> and <a href="https://unsplash.com/photos/big-waves-crashing-on-lighthouse-during-daytime-cWQDPiVe5yo">Marcus Woodbridge</a> on Unsplash.</p>

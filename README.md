@@ -20,7 +20,7 @@ Open [the local site](http://127.0.0.1:4371/). Use **⌘ K** or **Ctrl K** to se
 
 - Edit guides in [content](content) and styles or interactions in [assets](assets). Navigation and guide ordering live in [tools/build.py](tools/build.py).
 - Run `python3 tools/build.py` and `python3 tools/check.py` after edits. The checker verifies internal links, assets, search destinations, Swift declarations, source locations and the Quick start screen.
-- For an offline copy, run `python3 tools/build.py --preview`. It includes separate ZIPs for the release and the archived apps, plus local copies of the sample source pages. Each build replaces `dist/`.
+- Each build produces `dist/SampleApps.zip` from the pinned sample commit. For an offline copy, run `python3 tools/build.py --preview`. It also includes the QualiaKit release ZIP and local copies of the Swift source pages. Each build replaces `dist/`.
 - [GitHub Actions](https://github.com/QualiaKit/QualiaDocs/actions/workflows/pages.yml) builds and checks pull requests. A successful build on `main` publishes only `dist/` to GitHub Pages.
 
 ## Read the API from a tool
@@ -47,7 +47,7 @@ PYTHON
 
 Set `VERSION` in [tools/build.py](tools/build.py) to the stable SwiftPM tag used in the installation guides and release notes.
 
-The [QualiaKit](QualiaKit) submodule pins the API reference, source links, consumer snippets and QualiaExample to the release. [ArchivedSamples](ArchivedSamples) keeps Signal and Postmark with the QualiaKit 4 sources they use. When updating the tag or submodule, check that the package manifest and library sources match the release. A regular documentation build needs no Xcode installation.
+The [QualiaKit](QualiaKit) submodule pins the API reference, source links, consumer snippets and the Quick start form to the release. [ArchivedSamples](ArchivedSamples) pins the three illustrated projects in the sample gallery and the QualiaKit 4 sources they use. Update this pin and the matching simulator screenshots together. Both checkouts contain a QualiaExample project, so the offline preview uses separate paths for their source pages. When updating the tag or submodule, check that the package manifest and library sources match the release. A regular documentation build needs no Xcode installation.
 
 To document another revision, fetch the published commit in the submodule and check it out there. On a Mac with Xcode selected, run the following commands from QualiaDocs.
 
@@ -78,6 +78,6 @@ Run `python3 tools/check_examples.py` with Xcode to compile each complete file s
 
 ## Credits
 
-The screenshots come from the iPhone 17 Pro simulator on iOS 26.5. See the [photography credits](https://github.com/QualiaKit/QualiaKit/blob/c33cb7556799d5af99b40acd8ccafb8127535a7e/Examples/README.md#photography) for the images in Signal and Postmark. The browser visualizes haptic cues. Physical playback requires a compatible iPhone.
+The screenshots come from the iPhone 17 Pro and iPhone 17 simulators on iOS 26.5. See the [photography credits](https://github.com/QualiaKit/QualiaKit/blob/cd12c359fe60097d7e4da5095f92d72a1dd00e45/Examples/README.md#photography) for the images in Signal and Postmark. The browser visualizes haptic cues. Physical playback requires a compatible iPhone.
 
 [MIT license](LICENSE) · [Original QualiaKit license](LICENSE-QualiaKit)
